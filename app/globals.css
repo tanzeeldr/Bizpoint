@@ -276,3 +276,25 @@ body{background:var(--bp-paper);color:var(--bp-ink);font-size:13px}
 .workspace-settings-grid .outline-btn{white-space:nowrap;flex:none}
 @media(max-width:1050px){.workspace-settings-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.settings-panel{padding:17px}.settings-panel-head{align-items:flex-start;flex-wrap:wrap}.settings-panel-head .outline-btn{margin-left:50px}.settings-panel .form-grid{grid-template-columns:1fr}.settings-panel .form-field.full{grid-column:auto}.settings-summary{gap:22px}}
+
+
+/* Fix: sidebar has its own vertical scroll area on short and tall screens */
+.sidebar{
+  height:100vh;
+  height:100dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#d8c8bb transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.sidebar>*{flex-shrink:0}
+.sidebar-bottom{margin-top:auto;flex-shrink:0;padding-top:18px}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:#d8c8bb;border-radius:20px}
+.sidebar::-webkit-scrollbar-thumb:hover{background:#bda995}
+@media(max-width:760px){
+  .sidebar{height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
