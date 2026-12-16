@@ -455,3 +455,36 @@ body{background:linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#eaf8fb 100%);colo
 .auth-alert.error{background:#fff0f0;color:#a83b43;border:1px solid #f6d7d9}
 .auth-alert.success{background:#effaf5;color:#23784e;border:1px solid #cfeedd}
 @media(max-width:760px){.auth-shell{grid-template-columns:1fr}.auth-brand{display:none}.auth-main{min-height:100vh;padding:28px 18px}.auth-card{padding:30px 24px}.auth-mobile-logo{display:block}}
+
+
+/* Auth layout correction: keep the brand panel full-height beside the form */
+.auth-shell{
+  min-height:100vh;
+  min-height:100svh;
+  grid-template-rows:minmax(100vh,1fr);
+  grid-template-rows:minmax(100svh,1fr);
+  align-items:stretch;
+}
+.auth-brand{
+  min-height:100vh;
+  min-height:100svh;
+  height:100%;
+  justify-content:center;
+}
+.auth-main{
+  min-height:100vh;
+  min-height:100svh;
+  height:100%;
+  align-content:center;
+}
+.auth-switch .auth-text-button:focus-visible,
+.auth-text-button:focus-visible{
+  outline:2px solid #8db7df;
+  outline-offset:4px;
+  border-radius:3px;
+}
+@media(max-width:760px){
+  .auth-shell{grid-template-rows:auto}
+  .auth-brand{display:none}
+  .auth-main{min-height:100vh;min-height:100svh;height:auto}
+}
