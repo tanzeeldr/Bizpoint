@@ -25,7 +25,7 @@ export default function AuthPage() {
           email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
         });
         if (error) throw error;
-        if (data.session) router.replace('/');
+        if (data.session) router.replace('/onboarding');
         else setMessage('Check your email to verify your account, then sign in.');
       } else if (mode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -36,7 +36,7 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace(params.get('next') || '/');
+        router.replace(params.get('next') || '/onboarding');
         router.refresh();
       }
     } catch (e) {
