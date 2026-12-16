@@ -266,7 +266,7 @@ create table public.forecast_runs (
   calculation_version text not null,
   created_by uuid not null references auth.users(id),
   run_at timestamptz not null default now(),
-  foreign key (budget_id, workspace_id) references public.budgets(id, workspace_id) on delete set null,
+  foreign key (budget_id, workspace_id) references public.budgets(id, workspace_id) on delete restrict,
   unique (id, workspace_id)
 );
 
