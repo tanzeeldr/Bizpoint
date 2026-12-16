@@ -259,6 +259,18 @@ Dashboard cards must state whether a value is actual, budgeted, forecast or mode
 
 Recommended practical launch defaults: one primary business profile per workspace while preserving a one-to-many schema; management-level financial records rather than full accounting; one workspace reporting currency with explicit transaction currency; monthly budgets with flexible period dates; CVP schema capable of multiple scenario items; no approval workflow until confirmed.
 
+## 9.1 Adopted baseline assumptions for the first implementation
+
+The following defaults are used to draft the first migration baseline. They remain revisable before production use:
+
+- One primary business profile per workspace at launch; schema allows additional profiles later.
+- Management-level income/expense tracking, not a full double-entry accounting ledger.
+- Workspace reporting currency plus explicit currency on financial records; no implicit FX conversion.
+- CVP tables support multiple scenario items and sales-mix weights from the start.
+- Flexible budget start/end dates support monthly, quarterly and annual periods.
+- No transaction or budget approval workflow in the first release; budget status includes an optional approved value for future use.
+- Owner and Admin can issue invitations; ownership transfer and workspace deletion remain Owner-only.
+
 ## 10. Implementation sequence after approval
 
 1. Confirm product decisions in Section 9 and role permissions.
