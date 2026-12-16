@@ -9,7 +9,7 @@ import {
   Package, TrendingUp, Target, CircleDollarSign, Activity, Check, SlidersHorizontal, LockKeyhole, Mail, Eye, EyeOff, ArrowRight
 } from 'lucide-react';
 
-type Module = 'Overview' | 'Business profile' | 'Products & services' | 'CVP analysis' | 'Break-even analysis' | 'Budget & forecast' | 'Reports' | 'Workspace settings' | 'Settings';
+type Module = 'Overview' | 'Financial management' | 'Business profile' | 'Products & services' | 'CVP analysis' | 'Break-even analysis' | 'Budget & forecast' | 'Reports' | 'Workspace settings' | 'Settings';
 const nav: { label: Module; icon: any; group: string }[] = [
   {label:'Overview',icon:LayoutDashboard,group:'WORKSPACE'},
   {label:'Business profile',icon:Building2,group:'WORKSPACE'},
