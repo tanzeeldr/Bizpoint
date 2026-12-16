@@ -9,13 +9,12 @@ import {
   Package, TrendingUp, Target, CircleDollarSign, Activity, Check, SlidersHorizontal, LockKeyhole, Mail, Eye, EyeOff, ArrowRight
 } from 'lucide-react';
 
-type Module = 'Overview' | 'Business profile' | 'Products & services' | 'Financial management' | 'CVP analysis' | 'Break-even analysis' | 'Budget & forecast' | 'Reports' | 'Workspace settings' | 'Settings';
+type Module = 'Overview' | 'Business profile' | 'Products & services' | 'CVP analysis' | 'Break-even analysis' | 'Budget & forecast' | 'Reports' | 'Workspace settings' | 'Settings';
 const nav: { label: Module; icon: any; group: string }[] = [
   {label:'Overview',icon:LayoutDashboard,group:'WORKSPACE'},
   {label:'Business profile',icon:Building2,group:'WORKSPACE'},
   {label:'Workspace settings',icon:SlidersHorizontal,group:'WORKSPACE'},
   {label:'Products & services',icon:Package,group:'WORKSPACE'},
-  {label:'Financial management',icon:Wallet,group:'FINANCIALS'},
   {label:'CVP analysis',icon:ChartNoAxesCombined,group:'FINANCIALS'},
   {label:'Break-even analysis',icon:Scale,group:'FINANCIALS'},
   {label:'Budget & forecast',icon:CalendarRange,group:'FINANCIALS'},
