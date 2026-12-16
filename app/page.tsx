@@ -31,9 +31,9 @@ export default function Home(){
  const [business,setBusiness]=useState('Northstar Trading Co.'); const [industry,setIndustry]=useState('Retail & distribution'); const [currency,setCurrency]=useState('PKR');
  const [fixedCosts,setFixed]=useState(400000); const [price,setPrice]=useState(2500); const [variable,setVariable]=useState(1100); const [units,setUnits]=useState(420); const [target,setTarget]=useState(500000);
  const [rows,setRows]=useState(initialRows); const [period,setPeriod]=useState('This month'); const [saved,setSaved]=useState(false);
- if(!authenticated) return <AuthScreen onAuthenticated={()=>setAuthenticated(true)}/>;
  const r=useMemo(()=>calculateCVP({fixedCosts,sellingPrice:price,variableCost:variable,expectedUnits:units,targetProfit:target}),[fixedCosts,price,variable,units,target]);
  const revenue=rows.reduce((a,x)=>a+x.price*x.units,0); const costs=rows.reduce((a,x)=>a+x.cost*x.units,0);
+ if(!authenticated) return <AuthScreen onAuthenticated={()=>setAuthenticated(true)}/>;
  const choose=(m:Module)=>{setActive(m);setMobileOpen(false)};
  const addProduct=()=>setRows([...rows,{name:'New product',category:'Uncategorized',price:1000,cost:450,units:0,status:'Draft'}]);
  const action=<button className="primary-btn" onClick={()=>setSaved(true)}>{saved?<Check size={16}/>:<Plus size={16}/>} {saved?'Saved':'Save changes'}</button>;
