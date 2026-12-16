@@ -107,7 +107,7 @@ export default function AuthPage() {
           <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send recovery code' : mode === 'verify' ? 'Verify email' : mode === 'recover' ? 'Update password' : 'Sign in'} <span>→</span></button>
         </form>
         {needsCode && <button type="button" className="auth-text-button" onClick={resendCode} disabled={busy}>Resend code</button>}
-        <div className="auth-switch">{mode === 'signup' ? 'Already have an account?' : mode === 'reset' || mode === 'verify' || mode === 'recover' ? 'Back to sign in?' : 'New to BizPoint?'} <button className="auth-text-button" onClick={()=>changeMode('signin')}>{mode === 'signup' || mode === 'reset' || mode === 'verify' || mode === 'recover' ? 'Sign in' : 'Create an account'}</button></div>
+        <div className="auth-switch">{mode === 'signup' ? 'Already have an account?' : mode === 'reset' || mode === 'verify' || mode === 'recover' ? 'Back to sign in?' : 'New to BizPoint?'} <button type="button" className="auth-text-button" onClick={()=>changeMode(mode === 'signin' ? 'signup' : 'signin')}>{mode === 'signup' || mode === 'reset' || mode === 'verify' || mode === 'recover' ? 'Sign in' : 'Create an account'}</button></div>
         <div className="auth-legal">By continuing, you agree to use BizPoint responsibly and keep your account credentials secure.</div>
       </div>
     </section>
