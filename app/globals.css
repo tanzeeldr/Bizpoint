@@ -421,3 +421,37 @@ body{background:linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#eaf8fb 100%);colo
 .empty-state-panel h2{font:800 20px Manrope;color:#1d304d;letter-spacing:-.5px;margin:0}
 .empty-state-panel>p{max-width:490px;font-size:12px;line-height:1.75;color:#8290a6;margin:0 0 8px}
 .empty-state-panel .primary-btn{display:inline-flex;align-items:center;gap:8px}
+
+
+/* BizPoint authentication — restrained, product-led workspace entry */
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:minmax(320px,42%) 1fr;background:#f7f9fd;color:#172b4d;font-family:inherit}
+.auth-brand{position:relative;display:flex;flex-direction:column;justify-content:center;padding:64px clamp(32px,6vw,96px);background:radial-gradient(circle at 15% 10%,rgba(109,164,255,.25),transparent 34%),linear-gradient(145deg,#102b55 0%,#173d72 58%,#23618b 100%);color:#fff;overflow:hidden}
+.auth-brand:after{content:"";position:absolute;width:560px;height:560px;border:1px solid rgba(255,255,255,.09);border-radius:50%;right:-310px;bottom:-250px;box-shadow:0 0 0 55px rgba(255,255,255,.025),0 0 0 110px rgba(255,255,255,.02)}
+.auth-brand-mark{width:58px;height:58px;border:1px solid rgba(255,255,255,.24);border-radius:17px;display:grid;place-items:center;font-size:27px;font-weight:800;letter-spacing:-2px;background:rgba(255,255,255,.08);margin-bottom:22px}
+.auth-brand-mark span,.auth-mobile-logo span{color:#73d6e8}
+.auth-brand-copy>span{font-size:25px;font-weight:800;letter-spacing:-1px}
+.auth-brand-copy p{color:#c3d5ec;font-size:14px;margin-top:10px}
+.auth-brand-foot{position:absolute;bottom:42px;left:clamp(32px,6vw,96px);font-size:9px;letter-spacing:2px;color:#a9c1df}
+.auth-main{display:grid;place-items:center;padding:48px 28px}
+.auth-card{width:min(430px,100%);background:#fff;border:1px solid #e7ecf4;border-radius:20px;padding:42px 40px;box-shadow:0 18px 55px rgba(25,54,94,.07)}
+.auth-mobile-logo{display:none;font-size:21px;font-weight:800;margin-bottom:32px}
+.auth-kicker{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#4d8bc5;margin-bottom:13px}
+.auth-card h1{font-size:29px;line-height:1.2;letter-spacing:-1.1px;color:#152b4b;margin:0}
+.auth-intro{font-size:13px;line-height:1.7;color:#7b899e;margin:11px 0 27px}
+.auth-card form{display:flex;flex-direction:column;gap:17px}
+.auth-card label{display:flex;flex-direction:column;gap:8px;font-size:11px;font-weight:700;color:#344965}
+.auth-card input{height:46px;border:1px solid #dce4ef;border-radius:9px;padding:0 13px;font:inherit;font-size:13px;color:#203653;outline:none;background:#fff;transition:border .15s,box-shadow .15s}
+.auth-card input:focus{border-color:#5b9ad5;box-shadow:0 0 0 3px rgba(91,154,213,.13)}
+.auth-card input::placeholder{color:#a7b2c2}
+.auth-submit{height:48px;border:0;border-radius:9px;background:linear-gradient(100deg,#2869ad,#398cc1);color:#fff;font-weight:750;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 7px 16px rgba(43,112,176,.18);margin-top:2px}
+.auth-submit:disabled{opacity:.65;cursor:wait}
+.auth-submit span{font-size:17px}
+.auth-text-button{border:0;background:none;padding:0;color:#347db8;font-size:11px;font-weight:750;cursor:pointer}
+.auth-text-button.forgot{align-self:flex-end;margin-top:-8px}
+.auth-switch{text-align:center;font-size:11px;color:#7e8ca0;margin-top:24px}
+.auth-switch .auth-text-button{margin-left:4px}
+.auth-legal{border-top:1px solid #edf0f5;margin-top:25px;padding-top:17px;text-align:center;color:#a0aaba;font-size:9px;line-height:1.6}
+.auth-alert{border-radius:8px;padding:11px 12px;font-size:11px;line-height:1.5}
+.auth-alert.error{background:#fff0f0;color:#a83b43;border:1px solid #f6d7d9}
+.auth-alert.success{background:#effaf5;color:#23784e;border:1px solid #cfeedd}
+@media(max-width:760px){.auth-shell{grid-template-columns:1fr}.auth-brand{display:none}.auth-main{min-height:100vh;padding:28px 18px}.auth-card{padding:30px 24px}.auth-mobile-logo{display:block}}
