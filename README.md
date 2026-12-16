@@ -36,3 +36,6 @@ Target-profit units = (fixed costs + target profit) ÷ contribution per unit.
 Operating profit = (selling price × units) − (variable cost × units) − fixed costs.
 
 The app rounds displayed unit thresholds up to the next whole unit, while retaining unrounded values in calculations.
+
+## Deployment
+The GitHub repository is connected to the Vercel project `bizpoint`. Commits pushed to the configured production branch (`main`) should trigger a Vercel deployment automatically.
