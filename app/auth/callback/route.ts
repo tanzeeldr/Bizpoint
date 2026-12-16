@@ -5,7 +5,7 @@ import { cookies } from 'next/headers';
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
-  const next = url.searchParams.get('next') || '/';
+  const next = url.searchParams.get('next') || '/onboarding';
   if (code) {
     const cookieStore = cookies();
     const supabase = createServerClient(
