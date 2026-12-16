@@ -1,41 +1,42 @@
-# BizPoint — CVP & Break-Even Simulator (MVP starter)
+# BizPoint — business decision workspace
 
-A small Next.js application with a live single-product Cost-Volume-Profit model, an API endpoint, and an optional Supabase schema prepared for persistence and user-owned scenarios.
+BizPoint is a Next.js frontend prototype for business and financial planning workflows. The current release is a UI/demo preview, not a production system.
 
-## Requirements
-- Node.js 18.17+ (Node 20 LTS recommended)
-- npm
+## Current capabilities
+- Responsive workspace shell and navigation.
+- CVP calculation module and stateless POST endpoint at `/api/analyze`.
+- Preview screens for business profile, products/services, financial management, break-even, budgeting, reports and workspace settings.
+- Embedded sign-in, registration and password-recovery UI concepts.
+- Frontend-to-backend readiness mapping in `docs/frontend-backend-readiness.md`.
 
-## Run locally
+## Important current limitations
+- Supabase is not yet connected; no production database persistence exists.
+- Sign-in, registration and password recovery are not implemented. The demo preview button only opens sample UI and does not authenticate anyone.
+- Dashboard values, catalogue entries, charts and some settings are illustrative and must not be treated as actual business records.
+- Some controls are visual placeholders or have incomplete interactions; see the readiness document.
+- The CVP API validates and calculates one request but does not save scenarios.
+- Currency selection formats values only; it does not perform foreign-exchange conversion.
+- The current CVP model is single-product and does not cover multi-product sales mix, tax, financing, inventory changes or production-versus-sales differences.
+
+## Local development
+Requirements: Node.js 18.17+ (Node 20 LTS recommended) and npm.
+
 ```bash
 npm install
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Included
-- Responsive dashboard UI
-- Editable business assumptions and currency display
-- Contribution, contribution margin ratio, break-even units/revenue, expected operating profit, target-profit units and margin of safety
-- Server-side POST endpoint at `/api/analyze`
-- CVP calculation module shared by frontend and API
-- Supabase SQL schema with row-level security policies for a future persistence/auth integration
+Open `http://localhost:3000`.
 
-## Current MVP boundaries
-- Inputs are held in browser state; scenarios are not yet saved.
-- Currency selection changes formatting only; no FX conversion is performed.
-- Industry selection is currently a label, not a distinct costing template.
-- Single-product CVP model only; multi-product sales mix, tax, financing, inventory changes and production-vs-sales differences are not included.
-- No authentication or live Supabase connection is configured yet. Apply `supabase/schema.sql` after creating a Supabase project, then wire credentials and auth in the next implementation pass.
-
-## Calculation assumptions
-Contribution per unit = selling price − variable cost per unit.
-Break-even units = fixed costs ÷ contribution per unit.
-Break-even revenue = fixed costs ÷ contribution margin ratio.
-Target-profit units = (fixed costs + target profit) ÷ contribution per unit.
-Operating profit = (selling price × units) − (variable cost × units) − fixed costs.
-
-The app rounds displayed unit thresholds up to the next whole unit, while retaining unrounded values in calculations.
+## Environment
+Supabase environment variables are not active yet. Never commit `.env.local`, database passwords or Supabase service-role keys.
 
 ## Deployment
-The GitHub repository is connected to the Vercel project `bizpoint`. Commits pushed to the configured production branch (`main`) should trigger a Vercel deployment automatically.
+The GitHub repository is connected to the Vercel project `bizpoint`. Commits to `main` trigger production deployments.
+
+## Next implementation milestones
+1. Review and approve the complete database blueprint.
+2. Implement Supabase migrations, authentication and tenant-level RLS.
+3. Build and test resource APIs.
+4. Replace illustrative frontend data with persisted workspace data.
+5. Complete interaction, accessibility, security and end-to-end QA.
