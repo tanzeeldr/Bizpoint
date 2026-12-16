@@ -13,7 +13,6 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [token, setToken] = useState('');
   const [name, setName] = useState('');
-  const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
