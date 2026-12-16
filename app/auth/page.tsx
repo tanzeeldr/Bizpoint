@@ -1,0 +1,74 @@
+'use client';
+
+import { FormEvent, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { createClient } from '../../lib/supabase/client';
+
+export default function AuthPage() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setMessage(''); setError('');
+    try {
+      const supabase = createClient();
+      if (mode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email, password, options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/auth/callback` },
+        });
+        if (error) throw error;
+        if (data.session) router.replace('/');
+        else setMessage('Check your email to verify your account, then sign in.');
+      } else if (mode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+        });
+        if (error) throw error;
+        setMessage('If an account exists for this email, a password reset link has been sent.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        router.replace(params.get('next') || '/');
+        router.refresh();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    } finally { setBusy(false); }
+  }
+
+  const title = mode === 'signup' ? 'Create your account' : mode === 'reset' ? 'Reset your password' : 'Welcome back';
+  return <main className="auth-shell">
+    <section className="auth-brand">
+      <div className="auth-brand-mark">B<span>.</span></div>
+      <div className="auth-brand-copy"><span>BizPoint</span><p>Clarity for every business decision.</p></div>
+      <div className="auth-brand-foot">BUSINESS PERFORMANCE · PLANNING · INSIGHT</div>
+    </section>
+    <section className="auth-main">
+      <div className="auth-card">
+        <div className="auth-mobile-logo">BizPoint<span>.</span></div>
+        <div className="auth-kicker">{mode === 'signup' ? 'GET STARTED' : mode === 'reset' ? 'ACCOUNT RECOVERY' : 'YOUR WORKSPACE'}</div>
+        <h1>{title}</h1>
+        <p className="auth-intro">{mode === 'signup' ? 'Set up your account to start building your workspace.' : mode === 'reset' ? 'Enter your email and we’ll send you a secure reset link.' : 'Sign in to continue to your business workspace.'}</p>
+        <form onSubmit={submit}>
+          {mode === 'signup' && <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" required /></label>}
+          <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com" required /></label>
+          {mode !== 'reset' && <label>Password<input type="password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
+          {mode === 'signin' && <button type="button" className="auth-text-button forgot" onClick={()=>{setMode('reset');setError('');setMessage('');}}>Forgot password?</button>}
+          {error && <div className="auth-alert error">{error}</div>}
+          {message && <div className="auth-alert success">{message}</div>}
+          <button className="auth-submit" disabled={busy}>{busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'reset' ? 'Send reset link' : 'Sign in'} <span>→</span></button>
+        </form>
+        <div className="auth-switch">{mode === 'signup' ? 'Already have an account?' : mode === 'reset' ? 'Remembered your password?' : 'New to BizPoint?'} <button className="auth-text-button" onClick={()=>{setMode(mode === 'signup' || mode === 'reset' ? 'signin' : 'signup');setError('');setMessage('');}}>{mode === 'signup' || mode === 'reset' ? 'Sign in' : 'Create an account'}</button></div>
+        <div className="auth-legal">By continuing, you agree to use BizPoint responsibly and keep your account credentials secure.</div>
+      </div>
+    </section>
+  </main>;
+}
