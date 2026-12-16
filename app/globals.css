@@ -298,3 +298,110 @@ body{background:var(--bp-paper);color:var(--bp-ink);font-size:13px}
 @media(max-width:760px){
   .sidebar{height:100dvh;max-height:100dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 }
+
+
+/* BizPoint signature visual system — cool pastel blue / lavender / ice cyan */
+:root{color-scheme:light}
+body{background:linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#eaf8fb 100%);color:#18243f}
+.sidebar{background:rgba(250,252,255,.91);border-right:1px solid #dce5fb;backdrop-filter:blur(18px)}
+.brand-word{color:#171f3c}
+.brand-word span{color:#4779f5}
+.workspace-switch{background:rgba(255,255,255,.78);border-color:#dce5fb;box-shadow:0 4px 14px #748bd40d}
+.workspace-logo{background:linear-gradient(145deg,#e4edff,#d9e5ff);color:#426ff0}
+.nav-label{color:#8b96b5}
+.nav-link{color:#5e6988}
+.nav-link svg{color:#8995b7}
+.nav-link:hover{background:#edf1ff;color:#426cf0}
+.nav-link.active{background:linear-gradient(100deg,#e3eaff,#e7e5ff);color:#315ff0;box-shadow:inset 0 0 0 1px #d9e1ff}
+.nav-link.active svg{color:#416ef2}
+.nav-link em{background:#e8e9ff;color:#6b5ce7}
+.help-card{background:linear-gradient(135deg,#edf2ff,#eefaff);border:1px solid #e1e9ff}
+.help-icon,.help-card button,.text-link{color:#456ff0}
+.profile-row{border-color:#e5eafa}
+.avatar{background:linear-gradient(145deg,#e7edff,#e7e1ff);color:#4c61d8}
+.main-area{background:transparent}
+.main-header{background:rgba(250,252,255,.82);border-bottom:1px solid #e0e7fa;backdrop-filter:blur(18px)}
+.breadcrumb{color:#929bb9}.breadcrumb b{color:#273454}
+.searchbox{background:rgba(255,255,255,.78);border-color:#dfe6fa}
+.searchbox input{background:transparent;color:#344263}
+.searchbox kbd{background:#f0f2ff;border-color:#e1e5fb;color:#69749b}
+.icon-btn{color:#7683aa}
+.notification i{background:#8b78f5}
+.page-content{max-width:1500px}
+.eyebrow{color:#5278f2}
+.section-title h1{color:#192542}
+.section-title p{color:#7f8baa}
+.primary-btn{border:1px solid #456ff0;background:linear-gradient(110deg,#4d91fa,#7064ed);color:#fff;box-shadow:0 6px 16px #5879e52b}
+.primary-btn:hover{background:linear-gradient(110deg,#3f82ef,#6256df)}
+.outline-btn,.period-select,.quiet-btn{border:1px solid #dce4fa;background:rgba(255,255,255,.82);color:#536184;box-shadow:0 2px 8px #7185c40b}
+.stat-card,.panel{background:rgba(255,255,255,.82);border:1px solid rgba(220,229,251,.95);border-radius:16px;box-shadow:0 8px 24px #647fc20d, inset 0 1px 0 #ffffff}
+.stat-card{padding:18px 19px}
+.stat-top{color:#8390b1}
+.stat-icon{background:linear-gradient(145deg,#e8f0ff,#eee9ff);color:#5277f2;border-radius:10px}
+.stat-value{color:#1b2949}
+.stat-bottom{color:#929db8}
+.trend-up{color:#239d83}.trend-down{color:#d27b91}
+.panel{padding:20px 21px}
+.panel h3{color:#243251}
+.panel-head p,.panel-sub{color:#8b96b2}
+.quiet-btn{border-radius:10px}
+.chart-legend{color:#7e8bad}
+.legend-blue{background:#477ff3}.legend-light{background:#c9bdfb}
+.grid-lines i{border-color:#e9edfb}
+.bar-blue{background:linear-gradient(180deg,#5a9bff,#466df0)}
+.bar-light{background:linear-gradient(180deg,#d9d0ff,#b9aaf5)}
+.x-labels,.y-labels{color:#929dbc}
+.profit-hero{background:linear-gradient(120deg,#eaf1ff 0%,#f0edff 60%,#e6f8fb 100%);border:1px solid #e0e8ff;border-radius:13px}
+.profit-hero span{color:#7785a9}
+.profit-hero b{color:#20335c}
+.mini-metric{border-color:#e9edfa;color:#8490ad}
+.mini-metric b{color:#3b4a6c}
+.data-table th{background:#f3f5ff;color:#818dad;border-color:#e7ebfa}
+.data-table td{color:#5c6987;border-color:#edf0fb}
+.data-table tr:hover td{background:#f9faff}
+.product-symbol{background:linear-gradient(145deg,#e5efff,#e9e5ff);color:#4b75ef;border-radius:9px}
+.product-cell b{color:#293858}.product-cell small{color:#909bb7}
+.contribution{color:#218f79!important}
+.status-tag{background:#e4f7f2;color:#238d77}
+.draft-tag{background:#f0f2fa;color:#8993ad}
+.page-footer{color:#929dbc}
+.form-panel{background:rgba(255,255,255,.84)}
+.form-field{color:#657294}
+.form-field input,.form-field select{border-color:#dfe6f8;background:#fff}
+.form-field input:focus,.form-field select:focus,.input-wrap:focus-within{border-color:#8b9cf5;box-shadow:0 0 0 3px #7588f31a}
+.input-wrap{border-color:#dfe6f8;background:#fff}
+.assumption-note{background:linear-gradient(110deg,#f0f4ff,#f0f8fb);color:#7d8aaa}
+.safety-head b{color:#4e73ee}
+.stacked-bar{background:#e9edfa}
+.stacked-bar i:first-child{background:#bcb0f4}
+.stacked-bar i:nth-child(2){background:#5289f3}
+.dot-blue{background:#5289f3}.dot-orange{background:#b7aaf1}
+.statement-row{border-color:#e9edfa;color:#8290ad}
+.statement-row b{color:#415173}
+.statement-strong{border-color:#dfe6f8;color:#35476c}
+.statement-strong b{color:#21345b}
+.cost-line{color:#8290ad}.cost-line b{color:#435276}
+.be-track{background:#e9edfb}.be-track i{background:#8c80ef;box-shadow:0 0 0 1px #8c80ef}.be-track b{color:#7669df}
+.report-card{border-color:#dfe6f8;background:rgba(255,255,255,.85);border-radius:15px;box-shadow:0 6px 20px #647fc20a}
+.report-card:hover{border-color:#b9c9fb;box-shadow:0 10px 24px #647fc21a}
+.report-icon{background:linear-gradient(145deg,#e6efff,#eee9ff);color:#5578f0;border-radius:10px}
+.report-open{color:#4c73ed}
+.access-row{border-color:#e6ebfa}
+.status-tag.active-tag{background:#e1f7f1;color:#218b76}
+.workspace-settings-grid .settings-icon{background:linear-gradient(145deg,#e5efff,#eee9ff);color:#5278f2}
+.workspace-settings-grid .settings-note{background:linear-gradient(110deg,#f0f4ff,#eef8fb);border-color:#e3eafb;color:#7d89a8}
+.auth-shell{background:linear-gradient(135deg,#f5f7ff,#eaf8fb);color:#18243f}
+.auth-brand{background:rgba(250,252,255,.9);border-color:#e0e7fa}
+.auth-aside{background:linear-gradient(145deg,#304b9d 0%,#536fe0 55%,#8b7be9 100%)}
+.auth-kicker,.auth-eyebrow{color:#d5e2ff}
+.auth-main{background:rgba(255,255,255,.88)}
+.auth-eyebrow{color:#5879ed}
+.auth-card h2{color:#1c2c50}
+.auth-intro{color:#8490ad}
+.auth-field{color:#536184}
+.auth-field>div{border-color:#dfe6f8;background:#fff}
+.auth-link,.auth-switch button{color:#4e73ed}
+.auth-submit{background:linear-gradient(110deg,#4d91fa,#7064ed);box-shadow:0 5px 14px #5879e52b}
+.auth-submit:hover{background:linear-gradient(110deg,#3f82ef,#6256df)}
+.auth-demo-note{background:linear-gradient(110deg,#f0f4ff,#eef8fb);border-color:#e3eafb;color:#7d89a8}
+@media(prefers-reduced-motion:no-preference){.stat-card,.panel,.report-card,.nav-link{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}.stat-card:hover,.panel:hover{box-shadow:0 11px 28px #647fc219}}
