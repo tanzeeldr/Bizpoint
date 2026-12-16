@@ -488,3 +488,51 @@ body{background:linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#eaf8fb 100%);colo
   .auth-brand{display:none}
   .auth-main{min-height:100vh;min-height:100svh;height:auto}
 }
+
+
+/* Final auth viewport sizing: both desktop columns fill the viewport */
+.auth-shell{
+  display:grid;
+  grid-template-columns:minmax(320px,42%) minmax(0,1fr);
+  grid-template-rows:1fr;
+  width:100%;
+  height:100vh;
+  min-height:100vh;
+  min-height:100svh;
+  overflow-x:hidden;
+}
+.auth-brand{
+  grid-column:1;
+  grid-row:1;
+  align-self:stretch;
+  min-height:100vh;
+  min-height:100svh;
+  height:100%;
+  justify-content:center;
+}
+.auth-main{
+  grid-column:2;
+  grid-row:1;
+  align-self:stretch;
+  min-height:100vh;
+  min-height:100svh;
+  height:100%;
+}
+@media(max-width:760px){
+  .auth-shell{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:1fr;
+    height:auto;
+    min-height:100vh;
+    min-height:100svh;
+  }
+  .auth-brand{display:none}
+  .auth-main{
+    grid-column:1;
+    grid-row:1;
+    min-height:100vh;
+    min-height:100svh;
+    height:auto;
+  }
+}
