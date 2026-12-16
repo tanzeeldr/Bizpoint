@@ -125,10 +125,7 @@ export default function Home() {
       const [bp,settings,items]=await Promise.all([
         supabase.from('business_profiles').select('*').eq('workspace_id',ws.workspace_id).eq('is_primary',true).maybeSingle(),
         supabase.from('workspace_settings').select('*').eq('workspace_id',ws.workspace_id).maybeSingle(),
-        supabase.from('products_services').select('*').eq('workspace_id',ws.workspace_id).order('created_at',{ascending:false}),
-        supabase.from('financial_categories').select('id,name,category_type').eq('workspace_id',ws.workspace_id).eq('is_active',true).order('name'),
-        supabase.from('financial_transactions').select('*').eq('workspace_id',ws.workspace_id).order('transaction_date',{ascending:false}).limit(100),
-        supabase.from('cvp_scenarios').select('*').eq('workspace_id',ws.workspace_id).order('created_at',{ascending:false})
+        supabase.from('products_services').select('*').eq('workspace_id',ws.workspace_id).order('created_at',{ascending:false})
       ]);
       if(bp.error)throw bp.error;if(settings.error)throw settings.error;if(items.error)throw items.error;
       if(bp.data){const p=bp.data as Profile;setProfile(p);setBusinessName(p.name);setIndustry(p.industry||'');setCountryCode(p.country_code||'PK');setCurrency(p.base_currency||'PKR');setFyMonth(p.financial_year_start_month||1);}
