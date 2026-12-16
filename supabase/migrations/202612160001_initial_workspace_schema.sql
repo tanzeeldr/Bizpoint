@@ -191,7 +191,7 @@ create table public.cvp_scenarios (
 create table public.cvp_scenario_items (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  scenario_id uuid not null references public.cvp_scenarios(id) on delete cascade,
+  scenario_id uuid not null,
   product_service_id uuid,
   label text not null,
   selling_price numeric(20,4) not null check (selling_price > 0),
@@ -207,7 +207,7 @@ create index cvp_scenario_items_scenario_idx on public.cvp_scenario_items(scenar
 create table public.cvp_scenario_runs (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  scenario_id uuid not null references public.cvp_scenarios(id) on delete cascade,
+  scenario_id uuid not null,
   scenario_version integer not null,
   calculation_version text not null,
   inputs_snapshot jsonb not null,
@@ -237,7 +237,7 @@ create table public.budgets (
 create table public.budget_line_items (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  budget_id uuid not null references public.budgets(id) on delete cascade,
+  budget_id uuid not null,
   category_id uuid,
   period_start date not null,
   amount numeric(20,4) not null,
@@ -264,7 +264,7 @@ create table public.forecast_runs (
 create table public.forecast_values (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
-  forecast_run_id uuid not null references public.forecast_runs(id) on delete cascade,
+  forecast_run_id uuid not null,
   period_start date not null,
   metric_key text not null,
   amount numeric(20,4) not null,
