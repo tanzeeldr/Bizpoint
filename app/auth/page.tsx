@@ -11,6 +11,7 @@ export default function AuthPage() {
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [token, setToken] = useState('');
   const [name, setName] = useState('');
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
@@ -98,8 +99,8 @@ export default function AuthPage() {
         <p className="auth-intro">{mode === 'signup' ? 'Set up your account to start building your workspace.' : mode === 'reset' ? 'Enter your email and we’ll send a secure recovery code.' : mode === 'verify' ? `Enter the verification code sent to ${email}.` : mode === 'recover' ? 'Enter the recovery code from your email and choose a new password.' : 'Sign in to continue to your business workspace.'}</p>
         <form onSubmit={submit}>
           {mode === 'signup' && <label>Full name<input autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name" maxLength={120} required /></label>}
-          {!needsCode && <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com" required /></label>}
-          {needsCode && <label>Verification code<input inputMode="numeric" autoComplete="one-time-code" value={token} onChange={e=>setToken(e.target.value)} placeholder="Enter your email code" required /></label>}
+          <label>Email address<input type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com" required /></label>
+          {needsCode && <label>Recovery code<input inputMode="numeric" autoComplete="one-time-code" value={token} onChange={e=>setToken(e.target.value)} placeholder="Enter your email code" required /></label>}
           {(mode === 'signin' || mode === 'signup' || mode === 'recover') && <label>{mode === 'recover' ? 'New password' : 'Password'}<input type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" minLength={8} required /></label>}
           {mode === 'signin' && <button type="button" className="auth-text-button forgot" onClick={()=>changeMode('reset')}>Forgot password?</button>}
           {error && <div className="auth-alert error">{error}</div>}
