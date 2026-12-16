@@ -84,6 +84,7 @@ function AuthScreen({onAuthenticated}:{onAuthenticated:()=>void}){
  <div className="auth-form-actions">{mode==='register'&&step===2&&<button type="button" className="auth-back" onClick={()=>{setStep(1);setNotice('');}}>Back</button>}<button type="submit" className="auth-submit">{mode==='login'?'Sign in':mode==='forgot'?'Send reset instructions':step===1?'Continue to business setup':'Create workspace'} <ArrowRight size={16}/></button></div>
  </form>
  {mode==='login'?<p className="auth-switch">New to BizPoint? <button onClick={startRegister}>Create an account</button></p>:mode==='register'?<p className="auth-switch">Already have an account? <button onClick={()=>{setMode('login');setStep(1);setNotice('');}}>Sign in</button></p>:<p className="auth-switch"><button onClick={()=>{setMode('login');setNotice('');}}>Back to sign in</button></p>}
+ <button type="button" className="auth-switch" onClick={onAuthenticated}>Explore demo workspace (sample data)</button>
  </div><div className="auth-footer">© 2026 BizPoint. All rights reserved. <span>Privacy · Terms</span></div></div></div></div>;
 }
 
