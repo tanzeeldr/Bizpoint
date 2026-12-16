@@ -123,7 +123,6 @@ export default function Home() {
         supabase.from('cvp_scenarios').select('*').eq('workspace_id',ws.workspace_id).order('created_at',{ascending:false})
       ]);
       if(bp.error)throw bp.error;if(settings.error)throw settings.error;if(items.error)throw items.error;
-      if(arguments[0]){} 
       if(bp.data){const p=bp.data as Profile;setProfile(p);setBusinessName(p.name);setIndustry(p.industry||'');setCountryCode(p.country_code||'PK');setCurrency(p.base_currency||'PKR');setFyMonth(p.financial_year_start_month||1);}
       if(settings.data){setCurrency(settings.data.reporting_currency||currency);setTimezone(settings.data.timezone||'Asia/Karachi');setDateFormat(settings.data.date_format||'YYYY-MM-DD');setNumberFormat(settings.data.number_format||'1,234.56');setTaxPreference(settings.data.tax_display_preference||'exclusive');setPeriod(settings.data.default_reporting_period||'month');}
       setProducts((items.data||[]) as Product[]);
