@@ -185,7 +185,8 @@ create table public.cvp_scenarios (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   foreign key (business_profile_id, workspace_id)
-    references public.business_profiles(id, workspace_id)
+    references public.business_profiles(id, workspace_id),
+  unique (id, workspace_id)
 );
 
 create table public.cvp_scenario_items (
@@ -200,7 +201,9 @@ create table public.cvp_scenario_items (
   sales_mix_weight numeric(12,8) check (sales_mix_weight between 0 and 1),
   created_at timestamptz not null default now(),
   foreign key (product_service_id, workspace_id)
-    references public.products_services(id, workspace_id)
+    references public.products_services(id, workspace_id),
+  foreign key (scenario_id, workspace_id)
+    references public.cvp_scenarios(id, workspace_id) on delete cascade
 );
 create index cvp_scenario_items_scenario_idx on public.cvp_scenario_items(scenario_id);
 
@@ -213,7 +216,9 @@ create table public.cvp_scenario_runs (
   inputs_snapshot jsonb not null,
   outputs jsonb not null,
   run_by uuid not null references auth.users(id),
-  run_at timestamptz not null default now()
+  run_at timestamptz not null default now(),
+  foreign key (scenario_id, workspace_id)
+    references public.cvp_scenarios(id, workspace_id) on delete cascade
 );
 
 create table public.budgets (
@@ -231,7 +236,8 @@ create table public.budgets (
   updated_at timestamptz not null default now(),
   check (fiscal_period_end >= fiscal_period_start),
   foreign key (business_profile_id, workspace_id)
-    references public.business_profiles(id, workspace_id)
+    references public.business_profiles(id, workspace_id),
+  unique (id, workspace_id)
 );
 
 create table public.budget_line_items (
@@ -244,7 +250,9 @@ create table public.budget_line_items (
   notes text,
   created_at timestamptz not null default now(),
   foreign key (category_id, workspace_id)
-    references public.financial_categories(id, workspace_id)
+    references public.financial_categories(id, workspace_id),
+  foreign key (budget_id, workspace_id)
+    references public.budgets(id, workspace_id) on delete cascade
 );
 create index budget_line_items_budget_period_idx on public.budget_line_items(budget_id, period_start);
 
@@ -258,7 +266,8 @@ create table public.forecast_runs (
   calculation_version text not null,
   created_by uuid not null references auth.users(id),
   run_at timestamptz not null default now(),
-  foreign key (budget_id) references public.budgets(id) on delete set null
+  foreign key (budget_id, workspace_id) references public.budgets(id, workspace_id) on delete set null,
+  unique (id, workspace_id)
 );
 
 create table public.forecast_values (
@@ -269,7 +278,9 @@ create table public.forecast_values (
   metric_key text not null,
   amount numeric(20,4) not null,
   currency char(3) not null,
-  unique (forecast_run_id, period_start, metric_key)
+  unique (forecast_run_id, period_start, metric_key),
+  foreign key (forecast_run_id, workspace_id)
+    references public.forecast_runs(id, workspace_id) on delete cascade
 );
 
 create table public.saved_reports (
