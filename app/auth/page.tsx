@@ -1,14 +1,13 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
 
 type AuthMode = 'signin' | 'signup' | 'reset' | 'verify' | 'recover';
 
 export default function AuthPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -60,7 +59,8 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
-        router.replace(params.get('next')?.startsWith('/') ? params.get('next')! : '/');
+        const nextPath = new URLSearchParams(window.location.search).get('next');
+        router.replace(nextPath?.startsWith('/') ? nextPath : '/onboarding');
         router.refresh();
       }
     } catch (e) {
