@@ -14,17 +14,17 @@ Status: preparation baseline; no production authentication or persistence is ena
 
 | Frontend area | Data required | Planned API capabilities | Notes / outstanding work |
 |---|---|---|---|
-| Authentication | Supabase auth user, profile | sign up, sign in, sign out, password reset, session | Current form is UI only. Demo preview is not authentication. |
+| Authentication | Supabase auth user, profile | sign up, sign in, sign out, password reset, session | Authentication UI is not implemented in this frontend milestone; Supabase Auth remains a later backend milestone. |
 | Business onboarding | workspace, business profile, membership | create workspace, update business, list memberships | Registration and workspace creation must be one controlled flow. |
-| Overview | selected workspace, reporting period, aggregated financial data | dashboard summary, time-series metrics | Replace hardcoded growth percentages and chart series with real data or explicit empty states. |
+| Overview | selected workspace, reporting period, aggregated financial data | dashboard summary, time-series metrics | Overview now uses an explicit empty state until real business data is connected. |
 | Business profile | business identity, country, industry, size, financial year | read/update business profile | Consolidate duplicated fields and uncontrolled inputs. |
 | Workspace settings | currency, financial year, tax display defaults, assumptions | read/update workspace settings | Distinguish display preferences from accounting/tax configuration. |
-| Products & services | catalogue items, units, prices, cost basis, status | list/create/update/archive items | Current table is read-only despite editable prop. |
+| Products & services | catalogue items, units, prices, cost basis, status | list/create/update/archive items | Catalogue currently shows an empty state; create/edit/archive workflows remain to be implemented. |
 | CVP analysis | scenario inputs, assumptions, calculation result | create/list/read/update/archive scenarios; calculate | Existing calculate endpoint is stateless. |
 | Break-even analysis | CVP scenario or independent scenario | calculate/read scenario | Decide whether this is a view over CVP or a separate analysis type. |
-| Budget & forecast | budget versions, periods, line items, assumptions | create/list/update budget; generate forecast | Current UI is illustrative; needs period and version model. |
+| Budget & forecast | budget versions, periods, line items, assumptions | create/list/update budget; generate forecast | Budget module currently shows an empty state; period and version model is pending. |
 | Financial management | revenue, direct costs, overheads, periods | aggregate financial summary | Do not label CVP estimates as actual accounting results. |
-| Reports | report definitions/snapshots and source data | generate/export report | Current report cards navigate to screens; export is browser print only. |
+| Reports | report definitions/snapshots and source data | generate/export report | Reports module currently shows an empty state; generation and export are pending. |
 | Team & permissions | memberships, roles, invitations | invite, accept, change role, revoke access | Enforce server-side and RLS permissions. |
 | Search and notifications | searchable workspace records, notification events | search, list/mark notifications | Header controls are visual placeholders. |
 
