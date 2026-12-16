@@ -71,8 +71,10 @@ export default function AuthPage() {
   async function resendCode() {
     setBusy(true); setError(''); setMessage('');
     try {
-      const type = mode === 'recover' ? 'recovery' : 'signup';
-      const { error } = await createClient().auth.resend({ type, email: email.trim() });
+      const supabase = createClient();
+      const { error } = mode === 'recover'
+        ? await supabase.auth.resetPasswordForEmail(email.trim())
+        : await supabase.auth.resend({ type: 'signup', email: email.trim() });
       if (error) throw error;
       setMessage('A new code has been requested. Check your inbox.');
     } catch (e) {
