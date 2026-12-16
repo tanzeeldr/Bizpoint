@@ -1,92 +1,163 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useEffect, useState, FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import { createClient } from '../lib/supabase/client';
 import {
-  LayoutDashboard, Building2, Wallet, ChartNoAxesCombined, Scale, CalendarRange,
-  FileChartColumnIncreasing, Settings, Search, Bell, CircleHelp, Menu, X,
-  Package, SlidersHorizontal, Plus, ArrowUpRight, ChevronDown, Users, LockKeyhole
+  LayoutDashboard, Building2, ChartNoAxesCombined, Scale, CalendarRange,
+  FileChartColumnIncreasing, Settings, Search, Bell, Menu, X, Package,
+  SlidersHorizontal, Plus, ArrowUpRight, ChevronDown, LockKeyhole, LogOut, Pencil, Archive
 } from 'lucide-react';
 
 type Module = 'Overview' | 'Business profile' | 'Products & services' | 'CVP analysis' | 'Break-even analysis' | 'Budget & forecast' | 'Reports' | 'Workspace settings' | 'Settings';
-
-const nav: { label: Module; icon: any; group: string }[] = [
-  { label: 'Overview', icon: LayoutDashboard, group: 'WORKSPACE' },
-  { label: 'Business profile', icon: Building2, group: 'WORKSPACE' },
-  { label: 'Workspace settings', icon: SlidersHorizontal, group: 'WORKSPACE' },
-  { label: 'Products & services', icon: Package, group: 'WORKSPACE' },
-  { label: 'CVP analysis', icon: ChartNoAxesCombined, group: 'FINANCIALS' },
-  { label: 'Break-even analysis', icon: Scale, group: 'FINANCIALS' },
-  { label: 'Budget & forecast', icon: CalendarRange, group: 'FINANCIALS' },
-  { label: 'Reports', icon: FileChartColumnIncreasing, group: 'INSIGHTS' },
-  { label: 'Settings', icon: Settings, group: 'GENERAL' },
+type Workspace = { workspace_id: string; workspace_name: string; member_role: string };
+type Profile = { id: string; name: string; industry: string | null; legal_structure: string | null; stage: string | null; size_band: string | null; country_code: string | null; financial_year_start_month: number | null; base_currency: string; is_primary: boolean };
+type Product = { id: string; name: string; item_type: 'product'|'service'; sku: string|null; description: string|null; unit_name: string; currency: string; selling_price: number; default_variable_cost: number; status: 'active'|'archived' };
+const nav = [
+  {label:'Overview' as Module,icon:LayoutDashboard,group:'WORKSPACE'},
+  {label:'Business profile' as Module,icon:Building2,group:'WORKSPACE'},
+  {label:'Workspace settings' as Module,icon:SlidersHorizontal,group:'WORKSPACE'},
+  {label:'Products & services' as Module,icon:Package,group:'WORKSPACE'},
+  {label:'CVP analysis' as Module,icon:ChartNoAxesCombined,group:'FINANCIALS'},
+  {label:'Break-even analysis' as Module,icon:Scale,group:'FINANCIALS'},
+  {label:'Budget & forecast' as Module,icon:CalendarRange,group:'FINANCIALS'},
+  {label:'Reports' as Module,icon:FileChartColumnIncreasing,group:'INSIGHTS'},
+  {label:'Settings' as Module,icon:Settings,group:'GENERAL'},
 ];
-
-const descriptions: Record<Module, { eyebrow: string; title: string; desc: string; emptyTitle: string; emptyDesc: string; action?: string; icon: any }> = {
-  'Overview': { eyebrow: 'WORKSPACE', title: 'Business overview', desc: 'A consolidated view of your business performance.', emptyTitle: 'Your business overview will appear here', emptyDesc: 'Add your business details and financial information to start seeing performance indicators, trends and insights.', action: 'Set up your business', icon: LayoutDashboard },
-  'Business profile': { eyebrow: 'WORKSPACE', title: 'Business profile', desc: 'Manage your business identity and operating details.', emptyTitle: 'Set up your business profile', emptyDesc: 'Add your company information, industry, location and reporting preferences to configure your workspace.', action: 'Add business details', icon: Building2 },
-  'Products & services': { eyebrow: 'WORKSPACE', title: 'Products & services', desc: 'Manage your catalogue, pricing and unit economics.', emptyTitle: 'No products or services yet', emptyDesc: 'Add your first product or service to begin managing prices, costs and contribution margins.', icon: Package },
-  'CVP analysis': { eyebrow: 'FINANCIAL ANALYSIS', title: 'Cost-volume-profit analysis', desc: 'Understand how price, volume and costs affect operating profit.', emptyTitle: 'No CVP scenarios created', emptyDesc: 'Create a scenario and enter fixed costs, selling price, variable cost and expected sales volume to calculate profitability.', icon: ChartNoAxesCombined },
-  'Break-even analysis': { eyebrow: 'FINANCIAL ANALYSIS', title: 'Break-even analysis', desc: 'Find the sales volume and revenue needed to cover your costs.', emptyTitle: 'No break-even analysis yet', emptyDesc: 'Create an analysis using your cost and pricing assumptions to calculate the break-even point.', icon: Scale },
-  'Budget & forecast': { eyebrow: 'PLANNING', title: 'Budget & forecast', desc: 'Plan revenue, costs and financial targets.', emptyTitle: 'No budgets or forecasts yet', emptyDesc: 'Create a budget period and add planned revenue and expenses to compare targets with actual performance.', icon: CalendarRange },
-  'Reports': { eyebrow: 'INSIGHTS', title: 'Reports', desc: 'Generate and review reports from your business data.', emptyTitle: 'No reports available', emptyDesc: 'Once you add business information and create analyses, you can generate reports and review your results here.', icon: FileChartColumnIncreasing },
-  'Workspace settings': { eyebrow: 'CONFIGURATION', title: 'Workspace settings', desc: 'Configure business identity, financial defaults and workspace access.', emptyTitle: 'Configure your workspace', emptyDesc: 'Your workspace preferences and team access settings will be available here after setup.', action: 'Set up workspace', icon: SlidersHorizontal },
-  'Settings': { eyebrow: 'GENERAL', title: 'Settings', desc: 'Manage your account and application preferences.', emptyTitle: 'Settings will be available here', emptyDesc: 'Account preferences, security and notification controls will appear here when account services are connected.', icon: Settings },
+const descriptions: Record<Module,{eyebrow:string;title:string;desc:string}> = {
+  'Overview':{eyebrow:'WORKSPACE',title:'Business overview',desc:'A consolidated view of your business performance.'},
+  'Business profile':{eyebrow:'WORKSPACE',title:'Business profile',desc:'Manage your business identity and operating details.'},
+  'Products & services':{eyebrow:'WORKSPACE',title:'Products & services',desc:'Manage your catalogue, pricing and unit economics.'},
+  'CVP analysis':{eyebrow:'FINANCIAL ANALYSIS',title:'Cost-volume-profit analysis',desc:'Understand how price, volume and costs affect operating profit.'},
+  'Break-even analysis':{eyebrow:'FINANCIAL ANALYSIS',title:'Break-even analysis',desc:'Find the sales volume and revenue needed to cover your costs.'},
+  'Budget & forecast':{eyebrow:'PLANNING',title:'Budget & forecast',desc:'Plan revenue, costs and financial targets.'},
+  'Reports':{eyebrow:'INSIGHTS',title:'Reports',desc:'Generate and review reports from your business data.'},
+  'Workspace settings':{eyebrow:'CONFIGURATION',title:'Workspace settings',desc:'Configure financial defaults and workspace preferences.'},
+  'Settings':{eyebrow:'GENERAL',title:'Settings',desc:'Manage your account and application preferences.'},
 };
-
-function EmptyState({ item, onAction }: { item: typeof descriptions[Module]; onAction?: () => void }) {
-  const Icon = item.icon;
-  return <div className="panel empty-state-panel">
-    <div className="empty-state-icon"><Icon size={25} /></div>
-    <h2>{item.emptyTitle}</h2>
-    <p>{item.emptyDesc}</p>
-    {item.action && <button className="primary-btn" onClick={onAction}><Plus size={16} /> {item.action}</button>}
-  </div>;
-}
+const currencies=['PKR','USD','AED','SAR','GBP','EUR','INR'];
+const industries=['Retail & distribution','Manufacturing','Professional services','Technology / SaaS','E-commerce','Construction & real estate','Food & hospitality','Healthcare & pharmaceuticals','Education','Other'];
+const monthOptions=[{v:1,l:'January'},{v:4,l:'April'},{v:7,l:'July'},{v:10,l:'October'}];
+const money=(n:number,c:string)=>new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:2}).format(Number(n)||0);
 
 export default function Home() {
-  const [active, setActive] = useState<Module>('Overview');
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [businessName, setBusinessName] = useState('');
-  const [industry, setIndustry] = useState('');
-  const [country, setCountry] = useState('');
-  const [currency, setCurrency] = useState('PKR');
-  const [financialYear, setFinancialYear] = useState('');
+  const router=useRouter();
+  const [active,setActive]=useState<Module>('Overview');
+  const [mobileOpen,setMobileOpen]=useState(false);
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState('');
+  const [notice,setNotice]=useState('');
+  const [userEmail,setUserEmail]=useState('');
+  const [workspace,setWorkspace]=useState<Workspace|null>(null);
+  const [profile,setProfile]=useState<Profile|null>(null);
+  const [businessName,setBusinessName]=useState('');
+  const [industry,setIndustry]=useState('');
+  const [countryCode,setCountryCode]=useState('PK');
+  const [currency,setCurrency]=useState('PKR');
+  const [fyMonth,setFyMonth]=useState(1);
+  const [timezone,setTimezone]=useState('Asia/Karachi');
+  const [dateFormat,setDateFormat]=useState('YYYY-MM-DD');
+  const [numberFormat,setNumberFormat]=useState('1,234.56');
+  const [taxPreference,setTaxPreference]=useState('exclusive');
+  const [period,setPeriod]=useState('month');
+  const [products,setProducts]=useState<Product[]>([]);
+  const [editing,setEditing]=useState<string|null>(null);
+  const [pName,setPName]=useState('');
+  const [pType,setPType]=useState<'product'|'service'>('product');
+  const [sku,setSku]=useState('');
+  const [unit,setUnit]=useState('unit');
+  const [price,setPrice]=useState('');
+  const [variableCost,setVariableCost]=useState('');
+  const [pDescription,setPDescription]=useState('');
 
-  const choose = (module: Module) => { setActive(module); setMobileOpen(false); };
-  const item = descriptions[active];
-  const header = <header className="main-header">
-    <div className="mobile-brand"><button className="icon-btn mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu">{mobileOpen ? <X /> : <Menu />}</button><span className="brand-word">Biz<span>Point</span><i className="brand-dot">.</i></span></div>
-    <div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div>
-    <div className="header-actions"><div className="searchbox"><Search size={15} /><input placeholder="Search anything..." disabled aria-label="Search (coming soon)" /></div><button className="icon-btn" aria-label="Help"><CircleHelp size={18} /></button><button className="icon-btn" aria-label="Notifications"><Bell size={18} /></button><div className="avatar">BP</div></div>
-  </header>;
+  const load=useCallback(async()=>{
+    setLoading(true);setError('');
+    try{
+      const supabase=createClient();
+      const {data:{user},error:userError}=await supabase.auth.getUser();
+      if(userError||!user){router.replace('/auth');return;}
+      setUserEmail(user.email||'');
+      const {data:workspaces,error:wsError}=await supabase.rpc('get_my_workspaces');
+      if(wsError)throw wsError;
+      const list=(workspaces||[]) as Workspace[];
+      if(!list.length){router.replace('/onboarding');return;}
+      const ws=list[0];setWorkspace(ws);
+      const [bp,settings,items]=await Promise.all([
+        supabase.from('business_profiles').select('*').eq('workspace_id',ws.workspace_id).eq('is_primary',true).maybeSingle(),
+        supabase.from('workspace_settings').select('*').eq('workspace_id',ws.workspace_id).maybeSingle(),
+        supabase.from('products_services').select('*').eq('workspace_id',ws.workspace_id).order('created_at',{ascending:false})
+      ]);
+      if(bp.error)throw bp.error;if(settings.error)throw settings.error;if(items.error)throw items.error;
+      if(bp.data){const p=bp.data as Profile;setProfile(p);setBusinessName(p.name);setIndustry(p.industry||'');setCountryCode(p.country_code||'PK');setCurrency(p.base_currency||'PKR');setFyMonth(p.financial_year_start_month||1);}
+      if(settings.data){setCurrency(settings.data.reporting_currency||currency);setTimezone(settings.data.timezone||'Asia/Karachi');setDateFormat(settings.data.date_format||'YYYY-MM-DD');setNumberFormat(settings.data.number_format||'1,234.56');setTaxPreference(settings.data.tax_display_preference||'exclusive');setPeriod(settings.data.default_reporting_period||'month');}
+      setProducts((items.data||[]) as Product[]);
+    }catch(e){setError(e instanceof Error?e.message:'Unable to load workspace data.');}
+    finally{setLoading(false);}
+  },[router]);
+  useEffect(()=>{void load();},[load]);
 
-  const sidebar = <aside className={'sidebar ' + (mobileOpen ? 'sidebar-open' : '')}>
-    <div className="brand-lockup"><span className="brand-word">Biz<span>Point</span><i className="brand-dot">.</i></span></div>
-    <div className="workspace-switch"><div className="workspace-logo">B</div><div><b>{businessName || 'New workspace'}</b><small>Workspace setup</small></div><ChevronDown size={15} /></div>
-    {['WORKSPACE', 'FINANCIALS', 'INSIGHTS', 'GENERAL'].map(group => <div className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(n => n.group === group).map(n => <button key={n.label} className={'nav-link ' + (active === n.label ? 'active' : '')} onClick={() => choose(n.label)}><n.icon size={17} /><span>{n.label}</span></button>)}</div>)}
-    <div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17} /></div><b>Need a hand?</b><p>Guides and support will be available here.</p><button onClick={() => choose('Settings')}>Help & support <ArrowUpRight size={13} /></button></div><div className="profile-row"><div className="avatar">BP</div><div><b>Account setup</b><small>Authentication not connected</small></div><LockKeyhole size={17} /></div></div>
-  </aside>;
-
-  const saveBusinessDetails = () => setActive('Overview');
-  let content: any;
-  if (active === 'Business profile') {
-    content = <>
-      <div className="section-title"><div><div className="eyebrow">{item.eyebrow}</div><h1>{item.title}</h1><p>{item.desc}</p></div></div>
-      <div className="panel form-panel"><h3>Business information</h3><p className="panel-sub">These details will be saved to your workspace once database services are connected.</p>
-        <div className="form-grid">
-          <label className="form-field"><span>Business name</span><input value={businessName} onChange={e => setBusinessName(e.target.value)} placeholder="Enter your business name" /></label>
-          <label className="form-field"><span>Industry</span><select value={industry} onChange={e => setIndustry(e.target.value)}><option value="">Select industry</option>{['Retail & distribution','Manufacturing','Professional services','Technology / SaaS','E-commerce','Construction & real estate','Food & hospitality','Healthcare & pharmaceuticals','Education','Other'].map(v => <option key={v}>{v}</option>)}</select></label>
-          <label className="form-field"><span>Country</span><select value={country} onChange={e => setCountry(e.target.value)}><option value="">Select country</option>{['Pakistan','United Arab Emirates','Saudi Arabia','United Kingdom','United States','Other'].map(v => <option key={v}>{v}</option>)}</select></label>
-          <label className="form-field"><span>Reporting currency</span><select value={currency} onChange={e => setCurrency(e.target.value)}>{['PKR','USD','AED','SAR','GBP','EUR','INR'].map(v => <option key={v}>{v}</option>)}</select></label>
-          <label className="form-field"><span>Financial year</span><select value={financialYear} onChange={e => setFinancialYear(e.target.value)}><option value="">Select financial year</option>{['January – December','July – June','April – March','October – September'].map(v => <option key={v}>{v}</option>)}</select></label>
-        </div>
-        <div className="settings-note">This form is a frontend preview. Information is not persisted until authentication and database integration are completed.</div>
-        <button className="primary-btn" onClick={saveBusinessDetails}><Plus size={16} /> Continue to overview</button>
-      </div>
-    </>;
-  } else {
-    content = <><div className="section-title"><div><div className="eyebrow">{item.eyebrow}</div><h1>{item.title}</h1><p>{item.desc}</p></div></div><EmptyState item={item} onAction={() => choose(active === 'Overview' || active === 'Workspace settings' ? 'Business profile' : active)} /></>;
-  }
-
-  return <div className="app-shell">{sidebar}<div className="main-area">{header}<main className="page-content">{content}<footer className="page-footer"><span>© 2026 BizPoint. Business clarity, built around your numbers.</span><span>Workspace setup · No sample data</span></footer></main></div></div>;
+  const choose=(m:Module)=>{setActive(m);setMobileOpen(false);setError('');setNotice('');};
+  const saveBusiness=async(e:FormEvent)=>{
+    e.preventDefault();if(!workspace)return;setSaving(true);setError('');setNotice('');
+    try{
+      const supabase=createClient();
+      const payload={workspace_id:workspace.workspace_id,name:businessName.trim(),industry:industry||null,country_code:countryCode||null,base_currency:currency,financial_year_start_month:fyMonth,is_primary:true};
+      if(!payload.name)throw new Error('Enter your business name.');
+      const result=profile
+        ? await supabase.from('business_profiles').update(payload).eq('id',profile.id).select('*').single()
+        : await supabase.from('business_profiles').insert(payload).select('*').single();
+      if(result.error)throw result.error;setProfile(result.data as Profile);
+      const settings=await supabase.from('workspace_settings').update({reporting_currency:currency}).eq('workspace_id',workspace.workspace_id);
+      if(settings.error)throw settings.error;
+      setNotice('Business profile saved successfully.');
+    }catch(e){setError(e instanceof Error?e.message:'Could not save business profile.');}
+    finally{setSaving(false);}
+  };
+  const saveSettings=async(e:FormEvent)=>{
+    e.preventDefault();if(!workspace)return;setSaving(true);setError('');setNotice('');
+    try{
+      const supabase=createClient();
+      const {error}=await supabase.from('workspace_settings').update({reporting_currency:currency,timezone,date_format:dateFormat,number_format:numberFormat,tax_display_preference:taxPreference,default_reporting_period:period}).eq('workspace_id',workspace.workspace_id);
+      if(error)throw error;setNotice('Workspace settings saved.');
+    }catch(e){setError(e instanceof Error?e.message:'Could not save workspace settings.');}
+    finally{setSaving(false);}
+  };
+  const resetProduct=()=>{setEditing(null);setPName('');setPType('product');setSku('');setUnit('unit');setPrice('');setVariableCost('');setPDescription('');};
+  const editProduct=(p:Product)=>{setEditing(p.id);setPName(p.name);setPType(p.item_type);setSku(p.sku||'');setUnit(p.unit_name);setPrice(String(p.selling_price));setVariableCost(String(p.default_variable_cost));setPDescription(p.description||'');};
+  const saveProduct=async(e:FormEvent)=>{
+    e.preventDefault();if(!workspace)return;setSaving(true);setError('');setNotice('');
+    try{
+      const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error('Your session expired. Please sign in again.');
+      const payload={workspace_id:workspace.workspace_id,business_profile_id:profile?.id||null,name:pName.trim(),item_type:pType,sku:sku.trim()||null,unit_name:unit.trim()||'unit',currency,selling_price:Number(price),default_variable_cost:Number(variableCost),description:pDescription.trim()||null,created_by:user.id};
+      if(!payload.name)throw new Error('Enter a product or service name.');
+      if(!Number.isFinite(payload.selling_price)||payload.selling_price<0||!Number.isFinite(payload.default_variable_cost)||payload.default_variable_cost<0)throw new Error('Enter valid non-negative price and variable cost values.');
+      const result=editing
+        ? await supabase.from('products_services').update(payload).eq('id',editing).eq('workspace_id',workspace.workspace_id).select('*').single()
+        : await supabase.from('products_services').insert(payload).select('*').single();
+      if(result.error)throw result.error;
+      setProducts(old=>editing?old.map(x=>x.id===editing?result.data as Product:x):[result.data as Product,...old]);resetProduct();setNotice('Catalogue item saved.');
+    }catch(e){setError(e instanceof Error?e.message:'Could not save catalogue item.');}
+    finally{setSaving(false);}
+  };
+  const archiveProduct=async(p:Product)=>{
+    if(!workspace)return;setSaving(true);setError('');setNotice('');
+    try{const {error}=await createClient().from('products_services').update({status:p.status==='active'?'archived':'active',archived_at:p.status==='active'?new Date().toISOString():null}).eq('id',p.id).eq('workspace_id',workspace.workspace_id);if(error)throw error;setProducts(old=>old.map(x=>x.id===p.id?{...x,status:p.status==='active'?'archived':'active'}:x));setNotice(p.status==='active'?'Item archived.':'Item restored.');}
+    catch(e){setError(e instanceof Error?e.message:'Could not update item.');}finally{setSaving(false);}
+  };
+  const signOut=async()=>{await createClient().auth.signOut();router.replace('/auth');router.refresh();};
+  const item=descriptions[active];
+  const field=(label:string,child:React.ReactNode,full=false)=><label className={'form-field'+(full?' full':'')}><span>{label}</span>{child}</label>;
+  const pageHead=<div className="section-title"><div><div className="eyebrow">{item.eyebrow}</div><h1>{item.title}</h1><p>{item.desc}</p></div></div>;
+  let content:React.ReactNode;
+  if(loading)content=<div className="panel empty-state-panel"><h2>Loading your workspace…</h2><p>Connecting your saved business data.</p></div>;
+  else if(active==='Business profile')content=<>{pageHead}<form className="panel form-panel" onSubmit={saveBusiness}><h3>Business information</h3><p className="panel-sub">These details are saved to your authenticated workspace.</p><div className="form-grid">{field('Business name',<input required maxLength={180} value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="Enter business name"/>)}{field('Industry',<select value={industry} onChange={e=>setIndustry(e.target.value)}><option value="">Select industry</option>{industries.map(x=><option key={x}>{x}</option>)}</select>)}{field('Country code',<select value={countryCode} onChange={e=>setCountryCode(e.target.value)}>{[['PK','Pakistan'],['AE','United Arab Emirates'],['SA','Saudi Arabia'],['GB','United Kingdom'],['US','United States'],['IN','India'],['OT','Other']].map(x=><option key={x[0]} value={x[0]}>{x[1]}</option>)}</select>)}{field('Base currency',<select value={currency} onChange={e=>setCurrency(e.target.value)}>{currencies.map(x=><option key={x}>{x}</option>)}</select>)}{field('Financial year starts',<select value={fyMonth} onChange={e=>setFyMonth(Number(e.target.value))}>{monthOptions.map(x=><option key={x.v} value={x.v}>{x.l}</option>)}</select>)}</div><div className="settings-note">Your financial year start month determines the periods used in planning and reporting.</div><button className="primary-btn" disabled={saving}><Plus size={15}/>{saving?'Saving…':'Save business profile'}</button></form></>;
+  else if(active==='Workspace settings')content=<>{pageHead}<form className="panel form-panel" onSubmit={saveSettings}><h3>Financial and regional defaults</h3><p className="panel-sub">These settings apply to reporting across this workspace.</p><div className="form-grid">{field('Reporting currency',<select value={currency} onChange={e=>setCurrency(e.target.value)}>{currencies.map(x=><option key={x}>{x}</option>)}</select>)}{field('Timezone',<input value={timezone} onChange={e=>setTimezone(e.target.value)} placeholder="Asia/Karachi"/>)}{field('Date format',<select value={dateFormat} onChange={e=>setDateFormat(e.target.value)}>{['YYYY-MM-DD','DD/MM/YYYY','MM/DD/YYYY'].map(x=><option key={x}>{x}</option>)}</select>)}{field('Number format',<select value={numberFormat} onChange={e=>setNumberFormat(e.target.value)}>{['1,234.56','1.234,56','1 234,56'].map(x=><option key={x}>{x}</option>)}</select>)}{field('Tax display',<select value={taxPreference} onChange={e=>setTaxPreference(e.target.value)}><option value="exclusive">Tax exclusive</option><option value="inclusive">Tax inclusive</option></select>)}{field('Default reporting period',<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="month">Monthly</option><option value="quarter">Quarterly</option><option value="year">Yearly</option></select>)}</div><button className="primary-btn" disabled={saving}>{saving?'Saving…':'Save workspace settings'}</button></form></>;
+  else if(active==='Products & services')content=<>{pageHead}<form className="panel form-panel" onSubmit={saveProduct}><div className="panel-head"><div><h3>{editing?'Edit catalogue item':'Add a product or service'}</h3><p className="panel-sub">Maintain selling prices and variable costs for analysis.</p></div>{editing&&<button type="button" className="outline-btn" onClick={resetProduct}>Cancel edit</button>}</div><div className="form-grid compact">{field('Name',<input required value={pName} onChange={e=>setPName(e.target.value)} placeholder="e.g. Consulting package"/>)}{field('Type',<select value={pType} onChange={e=>setPType(e.target.value as 'product'|'service')}><option value="product">Product</option><option value="service">Service</option></select>)}{field('SKU (optional)',<input value={sku} onChange={e=>setSku(e.target.value)} placeholder="SKU"/>)}{field('Unit',<input value={unit} onChange={e=>setUnit(e.target.value)} placeholder="unit"/>)}{field('Currency',<select value={currency} onChange={e=>setCurrency(e.target.value)}>{currencies.map(x=><option key={x}>{x}</option>)}</select>)}{field('Selling price',<input type="number" min="0" step="0.0001" required value={price} onChange={e=>setPrice(e.target.value)} placeholder="0.00"/>)}{field('Variable cost per unit',<input type="number" min="0" step="0.0001" required value={variableCost} onChange={e=>setVariableCost(e.target.value)} placeholder="0.00"/>)}{field('Description',<input value={pDescription} onChange={e=>setPDescription(e.target.value)} placeholder="Optional description"/>,true)}</div><button className="primary-btn" disabled={saving}><Plus size={15}/>{saving?'Saving…':editing?'Update item':'Save item'}</button></form><div className="panel table-panel"><div className="panel-head"><div><h3>Catalogue</h3><p className="panel-sub">{products.filter(p=>p.status==='active').length} active · {products.length} total</p></div></div><div className="table-scroll"><table className="data-table"><thead><tr><th>ITEM</th><th>TYPE</th><th>SELLING PRICE</th><th>VARIABLE COST</th><th>UNIT CONTRIBUTION</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>{products.map(p=><tr key={p.id}><td><div className="product-cell"><span className="product-symbol">{p.item_type==='product'?'P':'S'}</span><div><b>{p.name}</b><small>{p.sku||p.description||'—'}</small></div></div></td><td>{p.item_type}</td><td>{money(p.selling_price,p.currency)}</td><td>{money(p.default_variable_cost,p.currency)}</td><td className="contribution">{money(Number(p.selling_price)-Number(p.default_variable_cost),p.currency)}</td><td><span className={'status-tag '+(p.status==='archived'?'draft-tag':'')}>{p.status}</span></td><td><button className="icon-btn" title="Edit" onClick={()=>editProduct(p)}><Pencil size={14}/></button><button className="icon-btn" title={p.status==='active'?'Archive':'Restore'} onClick={()=>archiveProduct(p)}><Archive size={14}/></button></td></tr>)}</tbody></table>{products.length===0&&<div className="empty-state-panel"><h2>Your catalogue is empty</h2><p>Add your first product or service above. No sample data is shown.</p></div>}</div></div></>;
+  else if(active==='Settings')content=<>{pageHead}<div className="panel form-panel"><h3>Signed-in account</h3><p className="panel-sub">{userEmail||'Authenticated user'}</p><div className="access-row"><div className="avatar">BP</div><div><b>{workspace?.workspace_name}</b><small>Role: {workspace?.member_role}</small></div><span className="status-tag">Connected</span></div><button className="outline-btn" onClick={signOut}><LogOut size={15}/> Sign out</button></div></>;
+  else if(active==='Overview')content=<>{pageHead}<div className="stat-grid"><div className="stat-card"><div className="stat-top">WORKSPACE BUSINESS</div><div className="stat-value">{businessName||'Not configured'}</div><div className="stat-bottom">Business profile</div></div><div className="stat-card"><div className="stat-top">CATALOGUE ITEMS</div><div className="stat-value">{products.length}</div><div className="stat-bottom">Products and services</div></div><div className="stat-card"><div className="stat-top">REPORTING CURRENCY</div><div className="stat-value">{currency}</div><div className="stat-bottom">Workspace default</div></div><div className="stat-card"><div className="stat-top">ACCESS ROLE</div><div className="stat-value">{workspace?.member_role||'—'}</div><div className="stat-bottom">Workspace membership</div></div></div><div className="panel empty-state-panel"><h2>Workspace connected</h2><p>Your workspace is connected to Supabase. Add products and financial information to unlock analysis and reporting. The dashboard will not invent or display sample financial figures.</p><button className="primary-btn" onClick={()=>choose('Business profile')}>Complete business profile</button></div></>;
+  else content=<>{pageHead}<div className="panel empty-state-panel"><h2>{active==='CVP analysis'?'CVP module integration next':active==='Break-even analysis'?'Break-even module integration next':active==='Budget & forecast'?'Budget and forecast integration next': 'Reports will use saved workspace data'}</h2><p>This module is being connected to the approved workspace database. Your saved data remains workspace-scoped and no sample financial results are displayed.</p></div></>;
+  const header=<header className="main-header"><div className="mobile-brand"><button className="icon-btn mobile-menu" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle menu">{mobileOpen?<X/>:<Menu/>}</button><span className="brand-word">Biz<span>Point</span><i className="brand-dot">.</i></span></div><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="header-actions"><div className="searchbox"><Search size={15}/><input placeholder="Search anything..." disabled aria-label="Search unavailable"/></div><button className="icon-btn" aria-label="Notifications"><Bell size={18}/></button><div className="avatar">BP</div></div></header>;
+  const sidebar=<aside className={'sidebar '+(mobileOpen?'sidebar-open':'')}><div className="brand-lockup"><span className="brand-word">Biz<span>Point</span><i className="brand-dot">.</i></span></div><div className="workspace-switch"><div className="workspace-logo">B</div><div><b>{workspace?.workspace_name||'Workspace'}</b><small>{workspace?.member_role||'Member'}</small></div><ChevronDown size={15}/></div>{['WORKSPACE','FINANCIALS','INSIGHTS','GENERAL'].map(group=><div className="nav-group" key={group}><div className="nav-label">{group}</div>{nav.filter(n=>n.group===group).map(n=><button key={n.label} className={'nav-link '+(active===n.label?'active':'')} onClick={()=>choose(n.label)}><n.icon size={17}/><span>{n.label}</span></button>)}</div>)}<div className="sidebar-bottom"><div className="help-card"><div className="help-icon">?</div><b>Need a hand?</b><p>Workspace data is protected by role-based access.</p></div><div className="profile-row"><div className="avatar">BP</div><div><b>{userEmail||'Account'}</b><small>{workspace?.member_role||'Signed in'}</small></div><LockKeyhole size={17}/></div></div></aside>;
+  return <div className="app-shell">{sidebar}<div className="main-area">{header}<main className="page-content">{error&&<div className="auth-alert error">{error}</div>}{notice&&<div className="auth-alert success">{notice}</div>}{content}<footer className="page-footer"><span>© 2026 BizPoint. Business clarity, built around your numbers.</span><span>{workspace?.workspace_name||'Workspace'} · Live data</span></footer></main></div></div>;
 }
