@@ -254,12 +254,12 @@ export default function Home() {
       const since=new Date();since.setMonth(since.getMonth()-3);since.setDate(1);since.setHours(0,0,0,0);
       const {data:actuals,error:actualError}=await supabase.from('financial_transactions').select('transaction_type,transaction_date,amount,currency').eq('workspace_id',workspace.workspace_id).eq('status','recorded').gte('transaction_date',since.toISOString().slice(0,10)).order('transaction_date',{ascending:true});
       if(actualError)throw actualError;
-      const rows=actuals||[];const currencySet=[...new Set(rows.map(r=>r.currency||'UNK'))];
+      const rows=actuals||[];const currencySet=Array.from(new Set(rows.map(r=>r.currency||'UNK')));
       if(!rows.length)throw new Error('There are no recorded transactions in the last three months. Add actual transactions before generating a forecast.');
       if(currencySet.length!==1)throw new Error('Forecasting requires one currency per run. Your selected period contains multiple currencies: '+currencySet.join(', ')+'.');
       const forecastCurrency=currencySet[0];const monthly=new Map<string,{income:number;expenses:number}>();
       for(const r of rows){const key=String(r.transaction_date).slice(0,7);const current=monthly.get(key)||{income:0,expenses:0};if(r.transaction_type==='income')current.income+=Number(r.amount);else current.expenses+=Number(r.amount);monthly.set(key,current);}
-      const months=[...monthly.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      const months=Array.from(monthly.entries()).sort((a,b)=>a[0].localeCompare(b[0]));
       const incomeAvg=months.reduce((n,[,v])=>n+v.income,0)/3;const expenseAvg=months.reduce((n,[,v])=>n+v.expenses,0)/3;
       const assumptions={historical_months:3,actual_months_with_data:months.length,source_start_date:since.toISOString().slice(0,10),source_transaction_count:rows.length,methodology:'Simple run-rate: total recorded income and expenses in the trailing three-month window divided by three; held constant for each projected month. No FX conversion.'};
       const {data:run,error:runError}=await supabase.from('forecast_runs').insert({workspace_id:workspace.workspace_id,name:'3-month run-rate forecast',method:'trailing_3_month_run_rate',assumptions,calculation_version:'bizpoint-forecast-1.0',created_by:user.id}).select('*').single();if(runError)throw runError;
