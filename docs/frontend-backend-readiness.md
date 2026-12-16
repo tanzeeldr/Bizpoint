@@ -53,7 +53,7 @@ The detailed proposed model, relationships, roles, RLS approach and open product
 - Keep secrets server-side. Never expose service-role keys to browser code.
 - Rate-limit authentication-sensitive and expensive operations when infrastructure supports it.
 
-## Frontend cleanup register
+## Database implementation status\n- Architecture blueprint approved by the product owner.\n- Initial workspace-based migration drafted in the migrations folder.\n- Legacy single-user `supabase/schema.sql` marked deprecated to prevent accidental use.\n- Migration not yet applied to Supabase; no live database changes have been made.\n\n## Frontend cleanup register
 1. Replace sample identity and business labels with neutral preview labels — started.
 2. Clearly label demo preview as sample data — started.
 3. Prevent mock login/register forms from claiming to authenticate or save accounts — started.
