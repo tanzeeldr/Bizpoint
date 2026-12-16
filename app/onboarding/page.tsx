@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '../../lib/supabase/client';
 
@@ -11,6 +11,15 @@ export default function OnboardingPage() {
   const [timezone, setTimezone] = useState('Asia/Karachi');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data, error } = await createClient().rpc('get_my_workspaces');
+      if (active && !error && data?.length) router.replace('/');
+    })();
+    return () => { active = false; };
+  }, [router]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
