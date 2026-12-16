@@ -125,6 +125,7 @@ create table public.products_services (
   created_by uuid references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  unique (id, workspace_id),
   foreign key (business_profile_id, workspace_id)
     references public.business_profiles(id, workspace_id)
 );
