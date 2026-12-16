@@ -41,7 +41,7 @@ Status: preparation baseline; no production authentication or persistence is ena
 - audit_events: actor, workspace, action, entity reference and timestamp.
 - notifications: user-scoped notification state, added when workflows are defined.
 
-This is a candidate model, not an executed schema. Final table boundaries and relationships must be reviewed before migrations are applied.
+The detailed proposed model, relationships, roles, RLS approach and open product decisions are documented in [Database Architecture Blueprint](./database-architecture-blueprint.md). This remains a proposal, not an executed schema. Final boundaries and relationships must be approved before migrations are applied.
 
 ## API conventions
 - Use resource-oriented routes and consistent JSON response/error shapes.
