@@ -143,3 +143,15 @@ body{background:var(--bp-paper);color:var(--bp-ink)}
 @media(max-width:900px){.auth-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.auth-aside{padding:42px 34px}.auth-aside h1{font-size:clamp(30px,4vw,40px)}.auth-main{padding:38px 6%}}
 @media(max-width:760px){.auth-brand{display:none}.auth-layout{min-height:100vh;display:block}.auth-aside{display:none}.auth-main{min-height:100vh;padding:34px 24px 24px;justify-content:center;background:#fbf9f6}.auth-mobile-logo{display:flex;align-items:center;gap:10px;margin-bottom:42px}.auth-mobile-logo .brand-mark{display:grid}.auth-mobile-logo .brand-word{font-size:20px}.auth-card h2{font-size:27px}.auth-footer{margin-top:30px}}
 @media(min-width:1500px){.auth-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}.auth-aside{padding-left:8vw}.auth-main{padding-left:8%;padding-right:8%}}
+
+
+/* Wordmark-only brand: BizPoint. */
+.brand-mark{display:none!important}
+.brand-lockup{gap:0;padding-left:10px}
+.brand-word{font:800 21px Manrope,sans-serif;letter-spacing:-1.05px;color:#292622;white-space:nowrap}
+.brand-word span{color:var(--bp-accent,#c9602d)}
+.brand-word .brand-dot{font-style:normal;color:#292622}
+.mobile-brand{gap:0}
+.auth-brand{gap:0}
+.auth-brand .brand-word,.auth-mobile-logo .brand-word{font-size:22px;letter-spacing:-1.1px}
+.auth-mobile-logo{gap:0}
