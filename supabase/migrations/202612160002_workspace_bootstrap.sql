@@ -57,3 +57,23 @@ $$;
 
 revoke all on function public.create_workspace_with_owner(text, text, text) from public;
 grant execute on function public.create_workspace_with_owner(text, text, text) to authenticated;
+
+-- Return only the signed-in user's active workspace memberships.
+create or replace function public.get_my_workspaces()
+returns table (workspace_id uuid, workspace_name text, member_role text)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select w.id, w.name, wm.role
+  from public.workspace_members wm
+  join public.workspaces w on w.id = wm.workspace_id
+  where wm.user_id = auth.uid()
+    and wm.status = 'active'
+    and w.status = 'active'
+  order by w.created_at asc;
+$$;
+
+revoke all on function public.get_my_workspaces() from public;
+grant execute on function public.get_my_workspaces() to authenticated;
