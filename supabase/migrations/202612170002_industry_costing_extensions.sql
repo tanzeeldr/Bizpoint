@@ -1,6 +1,10 @@
 -- BizPoint industry costing extensions v1
 -- Additive: manufacturing, retail/trading and services. Apply after 202612170001_accounting_foundation.sql.
 
+-- The inventory movement table below uses a workspace-scoped location reference.
+alter table public.business_locations
+  add constraint business_locations_id_workspace_uq unique(id,workspace_id);
+
 create table if not exists public.employees (
   id uuid primary key default gen_random_uuid(),
   workspace_id uuid not null references public.workspaces(id) on delete cascade,
