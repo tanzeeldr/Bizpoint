@@ -193,7 +193,7 @@ export function suggestCostClassification(input: {
       const r2=ssTot===0?0:Math.max(0,1-ssRes/ssTot);
       if (slope>0 && r2>=0.7) {behaviour='variable';confidence=Math.min(0.9,0.55+r2*0.35);rationale='Historical cost observations show a positive relationship with the supplied activity measure (R² '+r2.toFixed(2)+'). Validate the driver and period consistency.';}
       else if (Math.abs(slope)<1e-8 && r2>=0.7) {behaviour='fixed';confidence=Math.min(0.85,0.5+r2*0.35);rationale='Historical costs are relatively stable across the supplied activity range. Validate capacity and step-cost thresholds.';}
-      else if (r2<0.7) {behaviour='mixed';confidence: confidence; rationale;}
+      else if (r2<0.7) {behaviour='mixed';confidence=0.45;rationale='Observed costs do not fit a stable linear relationship with the supplied activity measure; investigate mixed costs, one-off items and changing rates.';}
     }
   }
   const functionalArea:FunctionalArea = /factory|production|machine|raw material|manufactur/.test(d)?'production':
