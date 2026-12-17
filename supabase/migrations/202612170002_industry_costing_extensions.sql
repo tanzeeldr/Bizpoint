@@ -174,6 +174,7 @@ create table if not exists public.production_orders (
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
+  unique(id,workspace_id),
   unique(business_profile_id,order_number),
   foreign key(business_profile_id,workspace_id)
     references public.business_profiles(id,workspace_id),
