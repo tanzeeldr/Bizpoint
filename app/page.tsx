@@ -258,7 +258,7 @@ export default function Home() {
         break_even_units_required:Math.ceil(breakEvenUnits),
         break_even_revenue:breakEvenRevenue,
         target_profit:target,
-        target_units,
+        target_units:targetUnits,
         target_units_required:Math.ceil(targetUnits),
         margin_of_safety_units:marginOfSafetyUnits,
         margin_of_safety_revenue:marginOfSafetyRevenue,
