@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import {
   calculateMultiProductCVP, valueInventory, calculateManufacturingUnitCost,
-  calculateServiceProjectProfitability, suggestCostClassification
+  calculateServiceProjectProfitability, suggestCostClassification,
+  type CVPProduct, type InventoryMovement
 } from '@/lib/accounting/engine';
 
 export const runtime = 'nodejs';
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
     let result: unknown;
     switch (body.action) {
       case 'cvp':
-        result = calculateMultiProductCVP(body.input);
+        result = calculateMultiProductCVP({\n          fixedCosts: Number(body.input.fixedCosts),\n          targetProfit: body.input.targetProfit === undefined ? undefined : Number(body.input.targetProfit),\n          products: body.input.products as CVPProduct[],\n        });
         break;
       case 'inventory':
         if (!['fifo','moving_weighted_average'].includes(body.input.method)) {
@@ -34,16 +35,16 @@ export async function POST(request: Request) {
         if (!Array.isArray(body.input.movements)) {
           return NextResponse.json({ error: 'Inventory movements must be provided as a list.' }, { status: 400 });
         }
-        result = valueInventory(body.input.movements, body.input.method);
+        result = valueInventory(body.input.movements as InventoryMovement[], body.input.method as 'fifo' | 'moving_weighted_average');
         break;
       case 'manufacturing':
-        result = calculateManufacturingUnitCost(body.input);
+        result = calculateManufacturingUnitCost(body.input as Parameters<typeof calculateManufacturingUnitCost>[0]);
         break;
       case 'service_project':
-        result = calculateServiceProjectProfitability(body.input);
+        result = calculateServiceProjectProfitability(body.input as Parameters<typeof calculateServiceProjectProfitability>[0]);
         break;
       case 'classify_cost':
-        result = suggestCostClassification(body.input);
+        result = suggestCostClassification(body.input as Parameters<typeof suggestCostClassification>[0]);
         break;
       default:
         return NextResponse.json({ error: 'Unsupported calculation action.' }, { status: 400 });
