@@ -22,7 +22,7 @@ jobs:
         with:
           version: latest
       - name: Start local Supabase
-        run: supabase start --exclude studio,inbucket,storage-api,edge-runtime,logflare,vector
+        run: supabase start --exclude studio,mailpit,storage-api,edge-runtime,logflare,vector
       - name: Apply all migrations from a clean database
         run: supabase db reset --local
       - name: Run pgTAP database tests
