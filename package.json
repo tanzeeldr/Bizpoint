@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:accounting": "tsc --target ES2020 --module commonjs --moduleResolution node --esModuleInterop --strict --skipLibCheck --outDir .test-build lib/accounting/engine.ts tests/accounting-engine.test.ts && node --test .test-build/tests/accounting-engine.test.js"
   },
   "dependencies": {
     "next": "14.2.15",
