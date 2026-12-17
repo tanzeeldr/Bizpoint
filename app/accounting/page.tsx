@@ -7,10 +7,10 @@ import { ArrowLeft, Calculator, Boxes, Factory, BriefcaseBusiness, Tags } from '
 type Action='cvp'|'inventory'|'manufacturing'|'service_project'|'classify_cost';
 const initialProducts=[{name:'Product A',sellingPrice:100,variableCost:60,expectedUnits:100,salesMixWeight:70},{name:'Product B',sellingPrice:150,variableCost:90,expectedUnits:50,salesMixWeight:30}];
 const initialMovements=[
-  {id:'purchase-1',date:'2026-01-01',type:'receipt',quantity:100,unitCost:10},
-  {id:'sale-1',date:'2026-01-03',type:'issue',quantity:40},
-  {id:'purchase-2',date:'2026-01-05',type:'receipt',quantity:60,unitCost:12},
-  {id:'sale-2',date:'2026-01-07',type:'issue',quantity:50}
+  {id:'purchase-1',date:'2026-12-01',type:'receipt',quantity:100,unitCost:10},
+  {id:'sale-1',date:'2026-12-03',type:'issue',quantity:40},
+  {id:'purchase-2',date:'2026-12-05',type:'receipt',quantity:60,unitCost:12},
+  {id:'sale-2',date:'2026-12-07',type:'issue',quantity:50}
 ];
 const inputClass='w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900';
 function Field({label,children}:{label:string;children:React.ReactNode}){return <label className="flex flex-col gap-1.5 text-sm text-slate-600"><span>{label}</span>{children}</label>}
@@ -22,7 +22,7 @@ export default function AccountingWorkbench(){
  const [method,setMethod]=useState<'fifo'|'moving_weighted_average'>('fifo');const [movements,setMovements]=useState(initialMovements);
  const [manufacturing,setManufacturing]=useState({outputQuantity:100,materials:12000,directLabour:5000,variableOverhead:1800,fixedOverhead:2200});
  const [service,setService]=useState({revenue:25000,labourHours:80,hourlyLabourCost:100,subcontractors:1500,otherDirectCosts:500,allocatedOverheads:2000});
- const [description,setDescription]=useState('Electricity bill');const [amount,setAmount]=useState(12000);const [observations,setObservations]=useState([{activity:100,cost:9000},{activity:150,cost:11000},{activity:200,cost:13000}]);
+ const [description,setDescription]=useState('Electricity bill');const [amount,setAmount]=useState(12000);const [observations]=useState<{activity:number;cost:number}[]>([]);
  const tabs:[Action,string,string,any][]=[
   ['cvp','Multi-product CVP','Weighted sales mix',Calculator],
   ['inventory','Inventory valuation','FIFO or moving average',Boxes],
@@ -62,9 +62,9 @@ export default function AccountingWorkbench(){
      {error&&<div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
      <button disabled={busy} onClick={run} className="mt-6 w-full rounded-lg bg-blue-700 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">{busy?'Calculating…':'Run calculation'}</button>
     </section>
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-semibold">Calculation output</h2><p className="mb-4 mt-1 text-sm text-slate-500">Results appear here after you run a calculation.</p>{!result?<div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-slate-200 text-center text-sm text-slate-400">Enter your business figures and run the engine.</div>:<div className="space-y-3">{Object.entries(result).map(([key,value])=><div key={key} className="rounded-lg border border-slate-100 p-3"><div className="text-xs font-medium uppercase tracking-wide text-slate-500">{key.replace(/([A-Z])/g,' $1').replaceAll('_',' ')}</div>{Array.isArray(value)?<pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-700">{JSON.stringify(value,null,2)}</pre>:typeof value==='object'&&value!==null?<pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-700">{JSON.stringify(value,null,2)}</pre>:<div className="mt-1 break-words text-sm font-semibold text-slate-900">{typeof value==='number'?money(value):String(value)}</div>}</div>)}</div>}</section>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-semibold">Calculation output</h2><p className="mb-4 mt-1 text-sm text-slate-500">Results appear here after you run a calculation.</p>{!result?<div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-slate-200 text-center text-sm text-slate-400">Replace the illustrative starter figures with your own business data, then run the engine.</div>:<div className="space-y-3">{Object.entries(result).map(([key,value])=><div key={key} className="rounded-lg border border-slate-100 p-3"><div className="text-xs font-medium uppercase tracking-wide text-slate-500">{key.replace(/([A-Z])/g,' $1').replaceAll('_',' ')}</div>{Array.isArray(value)?<pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-700">{JSON.stringify(value,null,2)}</pre>:typeof value==='object'&&value!==null?<pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-slate-700">{JSON.stringify(value,null,2)}</pre>:<div className="mt-1 break-words text-sm font-semibold text-slate-900">{typeof value==='number'?money(value):String(value)}</div>}</div>)}</div>}</section>
    </div>
-   <p className="mt-6 text-xs leading-5 text-slate-400">Important: These tools provide management-accounting estimates from the assumptions entered. They do not replace posted accounting records, tax calculations, inventory sub-ledgers or professional review. Currency consistency and reporting period must be verified before using results for decisions.</p>
+   <p className="mb-3 rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-900">The form values are illustrative starter assumptions, not your saved business records. Replace them before relying on the result.</p><p className="mt-6 text-xs leading-5 text-slate-400">Important: These tools provide management-accounting estimates from the assumptions entered. They do not replace posted accounting records, tax calculations, inventory sub-ledgers or professional review. Currency consistency and reporting period must be verified before using results for decisions.</p>
   </div>
  </main>;
 }
