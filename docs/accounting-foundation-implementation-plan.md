@@ -2,7 +2,7 @@
 
 **Status:** Implemented on feature branch for review; not applied to Supabase  
 **Scope:** Manufacturing, retail/trading and services; management accounting foundation  
-**Migrations:** 202612170001–202612170004
+**Migrations:** 202612170001–202612170005
 
 ## Decisions encoded
 
@@ -36,10 +36,12 @@
 4. `202612170004_accounting_integrity_hardening.sql`
    - Composite workspace-safe references for inventory and cost allocations.
    - Journal headers can only be created as drafts; posting uses a validated RPC.
+5. `202612170005_operational_integrity_fixes.sql`
+   - Tenant-safe location foreign key and query indexes.
 
 ## Important implementation boundaries
 
-The migrations establish data structures and access boundaries. They do not yet implement complete accounting workflows or calculation algorithms. In particular, the following still require application/domain-service work and integration tests:
+The migrations establish data structures and access boundaries. A first authenticated calculation API and interactive Accounting Workbench are now included. The workbench performs calculations but does not yet persist the inputs/results as ledger postings. In particular, the following still require application/domain-service work and integration tests:
 
 - Posting sales and purchase documents into balanced journal entries.
 - Payment allocation validation and outstanding balance calculations.
@@ -50,6 +52,18 @@ The migrations establish data structures and access boundaries. They do not yet 
 - Cost classification suggestion rules and approval UI.
 - Reversal workflows, period closing and immutable audit-event generation.
 - Multi-product weighted-average contribution and CVP calculations.
+
+### Implemented calculation workbench
+
+- `POST /api/accounting/calculate` is authenticated with the Supabase server session.
+- `cvp`: weighted-average multi-product contribution, break-even and target-profit analysis.
+- `inventory`: FIFO and perpetual moving weighted-average valuation, including negative-stock protection.
+- `manufacturing`: material, direct labour, variable overhead and fixed overhead unit cost.
+- `service_project`: project revenue, labour, direct cost, overhead, operating profit and margins.
+- `classify_cost`: conservative rule-based classification suggestion; not an automatic accounting decision.
+- `/accounting` provides an interactive calculation workbench linked from the main sidebar.
+- Starter values in the workbench are illustrative and must be replaced with actual business inputs.
+- Calculations are currently on-demand and are not persisted to the new tables or posted to the ledger.
 - Server-side recomputation of document totals from their lines.
 - Inventory movement posting and prevention of negative stock.
 
@@ -81,4 +95,4 @@ Do not expose draft documents as posted financial results. Do not convert old tr
 
 ## Current status
 
-The work is committed to `feat/accounting-foundation-v1`. It is not merged to `main`, not deployed to production, and no Supabase SQL has been executed. The pgTAP file is a schema smoke-test starter; a passing result has not yet been observed.
+The work is committed to `feat/accounting-foundation-v1`. It is not merged to `main`, not deployed to production, and no Supabase SQL has been executed. The pgTAP file is a schema smoke-test starter; a passing result has not yet been observed. The calculation API/workbench is implemented in code but has not yet passed a Vercel build or live authenticated test.
