@@ -24,10 +24,10 @@ export function calculateMultiProductCVP(input: {
 }) {
   assertFiniteNonNegative(input.fixedCosts, 'Fixed costs');
   assertFiniteNonNegative(input.targetProfit ?? 0, 'Target profit');
-  if (!input.products.length) throw new Error('At least one product or service is required.');
+  if (!Array.isArray(input.products) || input.products.length === 0) throw new Error('At least one product or service is required.');
 
   const products = input.products.map((p) => {
-    if (!p.name.trim()) throw new Error('Every scenario item needs a name.');
+    if (typeof p.name !== 'string' || !p.name.trim()) throw new Error('Every scenario item needs a name.');
     if (!Number.isFinite(p.sellingPrice) || p.sellingPrice <= 0) throw new Error(p.name + ': selling price must be greater than zero.');
     assertFiniteNonNegative(p.variableCost, p.name + ' variable cost');
     assertFiniteNonNegative(p.expectedUnits, p.name + ' expected units');
@@ -94,6 +94,18 @@ export type InventoryMovement = {
   quantity: number; unitCost?: number;
 };
 export function valueInventory(movements: InventoryMovement[], method: 'fifo'|'moving_weighted_average') {
+  if (!Array.isArray(movements)) throw new Error('Inventory movements must be provided as a list.');
+  if (method !== 'fifo' && method !== 'moving_weighted_average') throw new Error('Unsupported inventory valuation method.');
+  const ids = new Set<string>();
+  for (const movement of movements) {
+    if (!movement || typeof movement.id !== 'string' || !movement.id.trim()) throw new Error('Every inventory movement needs an ID.');
+    if (ids.has(movement.id)) throw new Error('Inventory movement IDs must be unique.');
+    ids.add(movement.id);
+    if (typeof movement.date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(movement.date) || Number.isNaN(Date.parse(movement.date))) {
+      throw new Error('Every inventory movement needs a valid YYYY-MM-DD date.');
+    }
+    if (!['receipt','issue','return_in','adjustment_in','adjustment_out'].includes(movement.type)) throw new Error('Unsupported inventory movement type.');
+  }
   const ordered = [...movements].sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
   let quantity = 0, value = 0, cogs = 0;
   const layers: { quantity:number; unitCost:number; sourceId:string }[] = [];
@@ -167,40 +179,52 @@ export function suggestCostClassification(input: {
   description:string; transactionType:'income'|'expense'; amount:number;
   quantity?:number; previousObservations?:{activity:number;cost:number}[];
 }) {
+  if (!input || typeof input.description !== 'string') throw new Error('A cost description is required.');
   assertFiniteNonNegative(input.amount,'Amount');
   if (input.transactionType==='income') return {
     behaviour:'not_applicable',traceability:'unclassified',functionalArea:'unclassified',treatment:'not_applicable',
     confidence:0.99,rationale:'Income is not classified as a cost. Revenue should be analyzed separately.'
   };
+  if (input.transactionType !== 'expense') throw new Error('Transaction type must be income or expense.');
   const d=input.description.toLowerCase();
   const variableTerms=['raw material','materials','packaging per unit','sales commission','shipping per order','merchant fee','hourly contractor'];
   const fixedTerms=['rent','insurance','salary','salaries','subscription','license','depreciation'];
   const mixedTerms=['electricity','utility','utilities','internet','telephone','maintenance'];
   const variable=variableTerms.some(x=>d.includes(x)), fixed=fixedTerms.some(x=>d.includes(x)), mixed=mixedTerms.some(x=>d.includes(x));
-  let behaviour:CostBehaviour='unknown', confidence=0.25, rationale='Insufficient evidence. Ask for the cost driver or split the amount into components.';
-  if (variable && !fixed) {behaviour='variable';confidence=0.55;rationale='Description resembles a cost that may vary with units, orders or activity; confirm the actual driver.';}
-  if (fixed && !variable) {behaviour='fixed';confidence=0.55;rationale='Description resembles a time-based commitment; confirm whether any portion varies with activity.';}
-  if (mixed || (variable&&fixed)) {behaviour='mixed';confidence=0.45;rationale='This expense may contain fixed and variable components. Split it using invoices, usage or contract details.';}
+  let behaviour:CostBehaviour='unknown', confidence=0.2, rationale='Description alone is insufficient to determine cost behaviour. Confirm the underlying cost driver and contract.';
+  if (variable && !fixed && !mixed) {behaviour='variable';confidence=0.4;rationale='Description is a possible variable-cost clue only. Confirm that the cost changes with units, orders or activity.';}
+  if (fixed && !variable && !mixed) {behaviour='fixed';confidence=0.4;rationale='Description is a possible fixed-cost clue only. Confirm the time commitment, capacity and any variable component.';}
+  if (mixed || (variable&&fixed)) {behaviour='mixed';confidence=0.35;rationale='This may contain fixed and variable components. Split it using invoices, usage or contract details before classifying.';}
   const observations=input.previousObservations||[];
   if (observations.length>=3) {
     const xs=observations.map(o=>o.activity), ys=observations.map(o=>o.cost);
     if (xs.every(Number.isFinite)&&ys.every(Number.isFinite)&&Math.max(...xs)>Math.min(...xs)) {
       const xbar=xs.reduce((a,b)=>a+b,0)/xs.length, ybar=ys.reduce((a,b)=>a+b,0)/ys.length;
-      const slope=xs.reduce((s,x,i)=>s+(x-xbar)*(ys[i]-ybar),0)/xs.reduce((s,x)=>s+(x-xbar)**2,0);
-      const intercept=ybar-slope*xbar;
-      const predicted=xs.map(x=>intercept+slope*x);
-      const ssTot=ys.reduce((s,y)=>s+(y-ybar)**2,0), ssRes=ys.reduce((s,y,i)=>s+(y-predicted[i])**2,0);
-      const r2=ssTot===0?0:Math.max(0,1-ssRes/ssTot);
-      if (slope>0 && r2>=0.7) {behaviour='variable';confidence=Math.min(0.9,0.55+r2*0.35);rationale='Historical cost observations show a positive relationship with the supplied activity measure (R² '+r2.toFixed(2)+'). Validate the driver and period consistency.';}
-      else if (Math.abs(slope)<1e-8 && r2>=0.7) {behaviour='fixed';confidence=Math.min(0.85,0.5+r2*0.35);rationale='Historical costs are relatively stable across the supplied activity range. Validate capacity and step-cost thresholds.';}
-      else if (r2<0.7) {behaviour='mixed';confidence=0.45;rationale='Observed costs do not fit a stable linear relationship with the supplied activity measure; investigate mixed costs, one-off items and changing rates.';}
+      const denominator=xs.reduce((s,x)=>s+(x-xbar)**2,0);
+      if (denominator>0) {
+        const slope=xs.reduce((s,x,i)=>s+(x-xbar)*(ys[i]-ybar),0)/denominator;
+        const intercept=ybar-slope*xbar;
+        const predicted=xs.map(x=>intercept+slope*x);
+        const ssTot=ys.reduce((s,y)=>s+(y-ybar)**2,0), ssRes=ys.reduce((s,y,i)=>s+(y-predicted[i])**2,0);
+        const r2=ssTot===0?0:Math.max(0,1-ssRes/ssTot);
+        if (slope>0 && r2>=0.7) {behaviour='variable';confidence=Math.min(0.75,0.45+r2*0.3);rationale='Historical observations show a positive relationship with the supplied activity measure (R² '+r2.toFixed(2)+'). Validate consistent periods, prices and the activity driver.';}
+        else if (Math.abs(slope)<1e-8 && r2>=0.7) {behaviour='fixed';confidence=Math.min(0.7,0.4+r2*0.3);rationale='Historical costs were relatively stable across the supplied activity range. Check capacity thresholds and step-fixed behaviour.';}
+        else if (r2<0.7) {behaviour='mixed';confidence=0.35;rationale='Observed costs do not fit a stable linear relationship. Investigate mixed costs, one-off items, seasonality and changing rates.';}
+      }
+    } else {
+      rationale += ' Historical observations were ignored because activity values must vary and all observations must be numeric.';
     }
   }
-  const functionalArea:FunctionalArea = /factory|production|machine|raw material|manufactur/.test(d)?'production':
+  const functionalArea:FunctionalArea =
+    /factory|production|machine|raw material|manufactur/.test(d)?'production':
     /advert|marketing|commission|sales/.test(d)?'selling':
     /delivery|freight|courier|shipping/.test(d)?'distribution':
-    /client|project|consult|service/.test(d)?'service_delivery':'administration';
-  const traceability:Traceability = variable?'direct':'unclassified';
-  const treatment= functionalArea==='production'?'product_cost':'period_cost';
-  return {behaviour,traceability,functionalArea,treatment,confidence,rationale};
+    /client|project|consult|service/.test(d)?'service_delivery':'unclassified';
+  // A text heuristic cannot establish whether a cost is traceable to a specific cost object.
+  const traceability:Traceability='unclassified';
+  // Do not infer product-vs-period treatment until the functional area is confirmed.
+  const treatment=functionalArea==='production'?'product_cost':
+    functionalArea==='unclassified'?'not_applicable':'period_cost';
+  return {behaviour,traceability,functionalArea,treatment,confidence,rationale,
+    reviewRequired:true,source:'heuristic_suggestion'};
 }
