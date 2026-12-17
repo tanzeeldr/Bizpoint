@@ -1,0 +1,29 @@
+name: Supabase database tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-db-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - ".github/workflows/supabase-db-tests.yml"
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase
+        run: supabase start --exclude studio,mailpit,storage-api,edge-runtime,logflare,vector
+      - name: Apply all migrations from a clean database
+        run: supabase db reset --local
+      - name: Run pgTAP database tests
+        run: supabase test db
