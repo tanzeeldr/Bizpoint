@@ -353,6 +353,7 @@ create table if not exists public.payments (
   status text not null default 'recorded' check(status in ('draft','recorded','void')),
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
+  unique(id,workspace_id),
   foreign key(business_profile_id,workspace_id)
     references public.business_profiles(id,workspace_id)
 );
