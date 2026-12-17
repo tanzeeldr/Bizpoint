@@ -4,7 +4,7 @@
 -- Exchange rates are global reference data. A normal authenticated user must not be
 -- able to publish a rate that changes calculations for every workspace.
 drop policy if exists exchange_rates_insert_member on public.exchange_rates;
-revoke insert, update, delete on public.exchange_rates from anon, authenticated;
+revoke insert, update, delete on public.exchange_rates from public, anon, authenticated;
 
 -- Return the correct trigger record explicitly for INSERT/UPDATE/DELETE operations.
 -- This avoids relying on COALESCE over trigger pseudo-records during DELETE.
