@@ -2,7 +2,7 @@
 
 **Status:** Implemented on feature branch for review; not applied to Supabase  
 **Scope:** Manufacturing, retail/trading and services; management accounting foundation  
-**Migrations:** 202612170001, 202612170002, 202612170003
+**Migrations:** 202612170001–202612170004
 
 ## Decisions encoded
 
@@ -13,6 +13,7 @@
 - Multi-currency source amounts, stored exchange rates and base-currency values.
 - Workspace-scoped records with RLS policies based on existing workspace helpers.
 - Reproducible calculation snapshots.
+- Additive compatibility fields for the existing BizPoint business, catalogue, category, transaction and budget records.
 
 ## Migration order
 
@@ -32,6 +33,9 @@
 3. `202612170003_legacy_compatibility.sql`
    - Additive fields on existing business profiles, catalogue, categories, transactions and budgets.
    - No legacy rows are rewritten or deleted.
+4. `202612170004_accounting_integrity_hardening.sql`
+   - Composite workspace-safe references for inventory and cost allocations.
+   - Journal headers can only be created as drafts; posting uses a validated RPC.
 
 ## Important implementation boundaries
 
@@ -46,13 +50,15 @@ The migrations establish data structures and access boundaries. They do not yet 
 - Cost classification suggestion rules and approval UI.
 - Reversal workflows, period closing and immutable audit-event generation.
 - Multi-product weighted-average contribution and CVP calculations.
+- Server-side recomputation of document totals from their lines.
+- Inventory movement posting and prevention of negative stock.
 
 Do not expose draft documents as posted financial results. Do not convert old transactions into detailed operational records unless the missing detail is supplied.
 
 ## Safety and rollout
 
 1. Create a disposable Supabase project or local Supabase database.
-2. Apply the existing workspace migration first, then the three migrations above.
+2. Apply the existing workspace migration first, then migrations 001–004 in order.
 3. Run `supabase test db` with the pgTAP smoke tests.
 4. Add integration tests for RLS using at least two workspaces and each workspace role.
 5. Test posting, reversal, inventory costing and currency conversion against hand-calculated fixtures.
@@ -62,15 +68,17 @@ Do not expose draft documents as posted financial results. Do not convert old tr
 
 ## Known follow-up review items
 
-- Verify that every workspace role can perform only its intended operation; the initial policies are deliberately conservative.
-- Add stronger cross-workspace composite foreign keys to any remaining source references.
-- Restrict direct journal status updates and route posting/reversal through trusted RPCs only.
-- Validate document totals server-side from line items rather than trusting client-supplied totals.
-- Enforce payment allocation totals and currency consistency.
-- Enforce inventory movement posting and prevent negative stock by default.
+- Validate role-by-role RLS behaviour; initial write policies intentionally permit Owner/Admin/Manager for core records.
+- Add server-side document posting and reversal operations.
+- Enforce payment allocation totals, direction and currency consistency.
+- Implement inventory movement posting and negative-stock prevention.
+- Implement FIFO and moving weighted average algorithms, including backdated receipt recalculation.
+- Implement manufacturing WIP and overhead absorption.
+- Implement service costing and project profitability.
 - Add append-only audit events for financial state transitions.
 - Decide whether multiple legal entities per workspace should be enabled in the first production release.
+- Review exchange-rate policy, FX gain/loss treatment and rounding by currency.
 
 ## Current status
 
-The work is committed to `feat/accounting-foundation-v1`. It is not merged to `main`, not deployed, and no Supabase SQL has been executed.
+The work is committed to `feat/accounting-foundation-v1`. It is not merged to `main`, not deployed to production, and no Supabase SQL has been executed. The pgTAP file is a schema smoke-test starter; a passing result has not yet been observed.
