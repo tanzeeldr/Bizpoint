@@ -109,7 +109,8 @@ export default function Home() {
   const [categoryType,setCategoryType]=useState<'income'|'expense'>('expense');
   const [selectedReport,setSelectedReport]=useState<SavedReport|null>(null);
   const [notifications,setNotifications]=useState<Notification[]>([]);
-  const [notificationsOpen,setNotificationsOpen]=useState(false);\n  const [accountMenuOpen,setAccountMenuOpen]=useState(false);
+  const [notificationsOpen,setNotificationsOpen]=useState(false);
+  const [accountMenuOpen,setAccountMenuOpen]=useState(false);
 
   const load=useCallback(async()=>{
     setLoading(true);setError('');
