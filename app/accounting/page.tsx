@@ -47,7 +47,7 @@ export default function AccountingWorkbench(){
   finally{setBusy(false);}
  };
  const money=(v:number)=>new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(v);
- return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 md:px-8">
+ return <main className="accounting-workbench min-h-screen bg-slate-50 px-4 py-8 text-slate-900 md:px-8">
   <div className="mx-auto max-w-6xl">
    <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900"><ArrowLeft size={16}/> Back to BizPoint</Link>
    <div className="mb-7"><div className="text-xs font-semibold tracking-[.18em] text-blue-700">BIZPOINT / FINANCIAL INTELLIGENCE</div><h1 className="mt-2 text-3xl font-semibold tracking-tight">Accounting & costing workbench</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">Run core management-accounting calculations using operational inputs. Results are calculated on the server and saved to your workspace analysis history. They are not posted to the accounting ledger.</p></div>
