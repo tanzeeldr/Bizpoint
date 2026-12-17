@@ -101,7 +101,7 @@ export function valueInventory(movements: InventoryMovement[], method: 'fifo'|'m
     if (!movement || typeof movement.id !== 'string' || !movement.id.trim()) throw new Error('Every inventory movement needs an ID.');
     if (ids.has(movement.id)) throw new Error('Inventory movement IDs must be unique.');
     ids.add(movement.id);
-    if (typeof movement.date !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(movement.date) || Number.isNaN(Date.parse(movement.date)) || new Date(movement.date + 'T00:00:00Z').toISOString().slice(0,10) !== movement.date) {
+    if (typeof movement.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(movement.date) || Number.isNaN(Date.parse(movement.date)) || new Date(movement.date + 'T00:00:00Z').toISOString().slice(0,10) !== movement.date) {
       throw new Error('Every inventory movement needs a valid YYYY-MM-DD date.');
     }
     if (!['receipt','issue','return_in','adjustment_in','adjustment_out'].includes(movement.type)) throw new Error('Unsupported inventory movement type.');
