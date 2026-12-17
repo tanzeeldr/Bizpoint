@@ -1,10 +1,6 @@
 -- Operational integrity fixes for accounting foundation v1.
 -- Run after migrations 001-004.
 
--- The inventory movement location relationship uses a tenant-safe composite key.
-alter table public.business_locations
-  add constraint business_locations_id_workspace_uq unique(id,workspace_id);
-
 -- Explicitly index the FK columns used by common accounting queries.
 create index if not exists sales_documents_customer_workspace_idx
   on public.sales_documents(customer_id,workspace_id) where customer_id is not null;
