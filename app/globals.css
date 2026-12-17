@@ -724,3 +724,36 @@ body{background:linear-gradient(135deg,#f5f7ff 0%,#eef3ff 48%,#eaf8fb 100%);colo
 .settings-access-note small{font-size:9px;line-height:1.6;color:#8997b0}
 @media(max-width:900px){.workspace-settings-layout{grid-template-columns:1fr}.workspace-settings-nav{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-settings-nav button{min-height:55px}}
 @media(max-width:560px){.workspace-settings-nav{grid-template-columns:1fr}.workspace-settings-card{padding:18px}.settings-summary-grid{grid-template-columns:1fr}.settings-form-footer{align-items:flex-start;flex-direction:column}.settings-form-footer .primary-btn{width:100%;justify-content:center}}
+
+
+/* Module-specific visual identities within the shared BizPoint design system */
+.module-intro{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:0 0 17px;padding:20px 23px;border:1px solid #e6ecf7;border-radius:14px;background:#fff;min-width:0}
+.module-intro h2{font:750 18px Manrope,sans-serif;letter-spacing:-.55px;color:#293d5e;margin:6px 0 5px}
+.module-intro p{font-size:10px;line-height:1.6;color:#8b98b0;margin:0;max-width:570px}
+.module-intro-stat{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto}
+.module-intro-stat b{font:750 24px Manrope,sans-serif;color:#344f7b}
+.module-intro-stat span,.ledger-total span{font-size:8px;font-weight:800;letter-spacing:1.1px;color:#91a0b8}
+.catalogue-intro{background:linear-gradient(110deg,#fff 0%,#f5f8ff 100%);border-color:#e4ebfa}
+.catalogue-editor{border-top:3px solid #7295e8}
+.catalogue-editor .panel-head h3{font-size:14px}
+.ledger-intro{background:linear-gradient(110deg,#f4f8ff 0%,#f7f9fd 60%,#fff 100%);border-color:#e4ebf6}
+.ledger-total{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:11px 15px;border-radius:10px;background:#fff;border:1px solid #e6edf8}
+.ledger-total b{font:750 22px Manrope,sans-serif;color:#4269a8}
+.ledger-entry{border-left:3px solid #5c8cdb}
+.ledger-categories{background:#fbfcff;border-style:dashed}
+.ledger-table{border-top:3px solid #9aafd5}
+.module-table-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:13px}
+.module-table-heading h3{font:750 14px Manrope,sans-serif;color:#304462;margin:5px 0}
+.module-table-heading .panel-sub{font-size:9px;margin:0}
+.table-count{font-size:9px;color:#8291ab;padding:6px 9px;background:#f4f7fc;border-radius:20px;white-space:nowrap}
+.modelling-intro{background:radial-gradient(circle at 90% 20%,#e8efff 0,transparent 34%),linear-gradient(110deg,#f7f9ff,#fff);border-color:#e2e9fa}
+.scenario-builder{border-top:3px solid #7188d8}
+.scenario-builder>h3{font:750 14px Manrope,sans-serif}
+.planning-intro{background:linear-gradient(110deg,#f3f8f6,#fff 70%);border-color:#e1eee8}
+.planning-summary-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.planning-summary-pills span{padding:9px 12px;border:1px solid #e4eee8;border-radius:9px;background:#fff;color:#81958b;font-size:9px;white-space:nowrap}
+.planning-summary-pills b{color:#477c68;font-size:14px;margin-right:4px}
+.budget-builder{border-top:3px solid #6da68d}
+.reports-intro{background:linear-gradient(110deg,#f8f6ff,#fff 72%);border-color:#ebe6f7}
+.report-generator{border-top:3px solid #9a83d0}
+@media(max-width:650px){.module-intro{align-items:flex-start;padding:16px;gap:12px}.module-intro h2{font-size:16px}.module-intro-stat b{font-size:20px}.planning-summary-pills{flex-direction:column;align-items:flex-end}}
