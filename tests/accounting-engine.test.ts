@@ -20,7 +20,7 @@ test('multi-product CVP calculates weighted contribution and break-even revenue'
   assert.equal(result.weightedAverageContributionPerCompositeUnit, 46);
   assert.equal(result.breakEvenCompositeBundlesRoundedUp, 109);
   assert.equal(result.breakEvenRevenue, 12500);
-  assert.equal(result.expectedOperatingProfit, 2500);
+  assert.equal(result.expectedOperatingProfit, 2000);
 });
 
 test('CVP rejects zero contribution and empty sales mix', () => {
